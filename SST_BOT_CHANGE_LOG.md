@@ -489,3 +489,11 @@ What was built in SST 2 (draft only; live is still `386fb9f1-50d0-49eb-82b0-c5f9
   - "Issues Log" tab in SST WhatsApp Leads: rows 2 to 51 cleared, header kept.
   - n8n data table `sst_issues`: all 50 rows deleted, including the 4 placeholders. This was done with a new manual node pair in T8, "Run clear issues table" then "Clear issues table".
 - **Numbering:** new issues continue from number 51, because the data table ids keep counting.
+
+## 13 Dec 2026: Form v25 draft (Not sure / Other; transit Sohar Port or Other). NOT published
+
+- Built as described in `bot_build/v25/README.md`.
+- **T8:** new "Form v25 changes" step between "Form definition" and "Create draft form". The n8n output was checked to be identical to the tested v25 source.
+- **Meta draft** `4180648775399355` ("SST service form v25 not sure or other"): 0 validation errors. The preview link has been sent to the owner.
+- **Waiting for the owner's approval.** Then: publish the form, update SST 1 ("Read message" v25 and the form id in "Build Claude request"), publish SST 1, test with dummy numbers.
+- **Customs auto quotes are unaffected.** Road and dangerous-goods enquiries already go to sales.
