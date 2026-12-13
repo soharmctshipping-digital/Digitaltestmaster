@@ -497,3 +497,17 @@ What was built in SST 2 (draft only; live is still `386fb9f1-50d0-49eb-82b0-c5f9
 - **Meta draft** `4180648775399355` ("SST service form v25 not sure or other"): 0 validation errors. The preview link has been sent to the owner.
 - **Waiting for the owner's approval.** Then: publish the form, update SST 1 ("Read message" v25 and the form id in "Build Claude request"), publish SST 1, test with dummy numbers.
 - **Customs auto quotes are unaffected.** Road and dangerous-goods enquiries already go to sales.
+
+## 13 Dec 2026: Form v25 LIVE (owner said "publish it")
+
+- **Form v25 published on Meta:** id `4180648775399355`.
+- **SST 1 published:** version `2ba8e201-cc7f-4e89-9e21-3c9fbb2861c1` (was `5d593dce-3a5d-4ca2-b3fb-954d14cc5ea0`).
+  - "Read message" is now the v25 reader.
+  - "Build Claude request" has the form id changed to v25 (3 lines).
+  - The version diff shows only these changes.
+- **Rollback:** republish `5d593dce-3a5d-4ca2-b3fb-954d14cc5ea0`. Form v24d stays published, so the rollback works straight away.
+- **Live tests** on dummy numbers, with no WhatsApp messages sent:
+  - **999990007253** (execution 3032): the bot now sends form `4180648775399355`.
+  - **999990007251, transit** (execution 3030): Other with "Duqm Port" reads "Entering Oman at: Duqm Port". Not-sure answers read "Not sure / Other".
+  - **999990007252, road customs** (execution 3031): Other left blank reads "Clearance point: Not sure / Other (not named)".
+- **Test chats to clear:** 999990007251, 999990007252 and 999990007253.
