@@ -531,3 +531,13 @@ SST 1 draft version `0161d239-5147-414c-a5ad-10861ce19968`. Live is still `2ba8e
 - **Checks:**
   - Local test: four details-form cases (all present; email missing; company and email missing; individual by WhatsApp).
   - The version diff shows only these two nodes changed, and both match the tested code exactly.
+
+## 14 Dec 2026: Missing-detail check LIVE (owner said "PUBLISH IT")
+
+- **SST 1 published:** version `0161d239-5147-414c-a5ad-10861ce19968`. To roll back, republish `2ba8e201-cc7f-4e89-9e21-3c9fbb2861c1`.
+- **Live tests** on dummy numbers, with no WhatsApp messages sent:
+  - **A (3104), 999990007280:** details form with email ticked but no address. The bot asked for the email, with no form attached.
+  - **A2 (3127):** the customer typed the email. It was saved to the lead, and the service form (v25) was sent.
+  - **B (3126), 999990007281:** complete details form. The bot went straight to the service form, as before.
+  - **C (3128):** transit service form with origin and weight blank. Claude asked in one message: "what is the total weight of the cargo in kg, and which country or port is it coming from?" No summary was sent yet.
+- **Test chats to clear:** 999990007280 and 999990007281.
