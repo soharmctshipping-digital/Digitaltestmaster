@@ -541,3 +541,17 @@ SST 1 draft version `0161d239-5147-414c-a5ad-10861ce19968`. Live is still `2ba8e
   - **B (3126), 999990007281:** complete details form. The bot went straight to the service form, as before.
   - **C (3128):** transit service form with origin and weight blank. Claude asked in one message: "what is the total weight of the cargo in kg, and which country or port is it coming from?" No summary was sent yet.
 - **Test chats to clear:** 999990007280 and 999990007281.
+
+## 14 Dec 2026: No "colleague will follow up" line when the bot asks for an email (SST 1 draft, NOT published)
+
+Owner received "A colleague from our team will follow this up with you directly. Could you type the full email address, including the @ and the domain?" and said the bot should simply ask the customer to retype the email.
+
+- **Cause:** the customer typed a name instead of an email address. Claude's reply asked them to retype it and included an example address. The contact-details safety check in "Read Claude answer" read that example as someone else's email and added the "colleague" line.
+- **Fix in "Read Claude answer":**
+  - When the bot is asking the customer for their email, any address in the reply counts as an example or as their own, so the check does not fire.
+  - Obvious example addresses (such as @example.com, @company.com and @domain.com) are always ignored.
+  - Leaks of real staff addresses are still caught in every other reply.
+- **SST 1 draft version:** `3a4f28df-39a4-4829-b4d0-7752c8b68562`. Live is still `0161d239-5147-414c-a5ad-10861ce19968`, which is also the rollback.
+- **Checks:**
+  - Local regex check: an email question with an example address passes; a placeholder address passes; a real unknown address is still flagged.
+  - The version diff shows only "Read Claude answer" changed.
