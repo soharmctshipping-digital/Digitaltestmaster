@@ -555,3 +555,11 @@ Owner received "A colleague from our team will follow this up with you directly.
 - **Checks:**
   - Local regex check: an email question with an example address passes; a placeholder address passes; a real unknown address is still flagged.
   - The version diff shows only "Read Claude answer" changed.
+
+## 14 Dec 2026: Email-retype fix LIVE (owner approved the publish)
+
+- **SST 1 published:** version `3a4f28df-39a4-4829-b4d0-7752c8b68562`. To roll back, republish `0161d239-5147-414c-a5ad-10861ce19968`.
+- **Live test** on dummy number 999990007282, with no WhatsApp messages sent:
+  - **3129:** details form with email ticked and no address. The bot asked for the email.
+  - **3130:** the customer typed "Vishnusvvus". The bot asked again for a valid email address, with no "colleague" line. The safety check did not fire.
+- **Test chat to clear:** 999990007282.
