@@ -511,3 +511,23 @@ What was built in SST 2 (draft only; live is still `386fb9f1-50d0-49eb-82b0-c5f9
   - **999990007251, transit** (execution 3030): Other with "Duqm Port" reads "Entering Oman at: Duqm Port". Not-sure answers read "Not sure / Other".
   - **999990007252, road customs** (execution 3031): Other left blank reads "Clearance point: Not sure / Other (not named)".
 - **Test chats to clear:** 999990007251, 999990007252 and 999990007253.
+
+## 14 Dec 2026: Missing details are asked for after each form (SST 1 draft, NOT published)
+
+Owner: "The form accepts email as a mode of contact but does not see if email id has been entered… once you accept the messages through the form I need claude to go through the input and see if anything is missing and then text the customer for that detail."
+
+SST 1 draft version `0161d239-5147-414c-a5ad-10861ce19968`. Live is still `2ba8e201-cc7f-4e89-9e21-3c9fbb2861c1`.
+
+- **"Build Claude request":**
+  - **Details form, fixed reply:** if email is chosen but no address is given, or the enquiry is for a company with no name, the bot asks for that first, for example "You chose email as a way to reach you, but no email address came through. Could you type it here? Then I'll send you the service form." When everything is there, nothing changes.
+  - **Claude's instructions, details form (step b):** the same check applies whenever Claude handles the details form. Once the missing detail arrives, Claude sends the service form.
+  - **Claude's instructions, service form (step b2):** Claude reads every answer and asks, in one message, for anything the sales team needs that is missing or blank.
+    - Freight, project and transit: from, to, cargo, how many and weight.
+    - Customs: cargo, how many and clearance point.
+    - An address when delivery or collection is wanted.
+    - An email address when email was chosen and none is known.
+    - "Not sure" and "Not sure / Other" count as answered.
+- **"Read Claude answer":** after the details form, the service-form button is added only when no question is pending.
+- **Checks:**
+  - Local test: four details-form cases (all present; email missing; company and email missing; individual by WhatsApp).
+  - The version diff shows only these two nodes changed, and both match the tested code exactly.
