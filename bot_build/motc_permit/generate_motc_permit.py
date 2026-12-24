@@ -23,32 +23,37 @@ from bidi.algorithm import get_display
 FONT_PATH = "/usr/share/fonts/truetype/freefont/FreeSerif.ttf"
 FONT_BOLD_PATH = "/usr/share/fonts/truetype/freefont/FreeSerifBold.ttf"
 
+INSET = 1.5
+
+def _r(x0, y0, x1, y1):
+    return (x0 + INSET, y0 + INSET, x1 - INSET, y1 - INSET)
+
 EN_FIELDS = {
-    "date_of_expiry":          {"rect": (12.5, 134.0, 176.4, 149.8), "pt": (18.0, 143.4), "sz": 8},
-    "date_of_issue":           {"rect": (176.9, 134.0, 351.5, 149.8), "pt": (182.0, 143.4), "sz": 8},
-    "permit_number":           {"rect": (352.0, 134.0, 582.7, 149.8), "pt": (357.0, 143.4), "sz": 8},
-    "email":                   {"rect": (12.5, 164.8, 151.5, 189.3), "pt": (18.0, 175.8), "sz": 8},
-    "tel_no":                  {"rect": (152.0, 164.8, 261.5, 189.3), "pt": (158.0, 175.8), "sz": 8},
-    "fax_no":                  {"rect": (262.0, 164.8, 361.5, 189.3), "pt": (268.0, 175.8), "sz": 8},
-    "importer_name":           {"rect": (362.0, 164.8, 582.7, 189.3), "pt": (368.0, 175.8), "sz": 8},
-    "importer_address":        {"rect": (12.5, 208.1, 582.7, 225.3), "pt": (18.0, 218.0), "sz": 8},
-    "item_sl_no":              {"rect": (12.5, 241.3, 296.5, 256.3), "pt": (18.0, 251.0), "sz": 8},
-    "chassis_number":          {"rect": (297.0, 243.2, 582.7, 256.3), "pt": (302.0, 253.8), "sz": 8},
-    "country_of_origin":       {"rect": (12.5, 277.0, 297.0, 292.8), "pt": (18.0, 287.8), "sz": 8},
-    "country_of_destination":  {"rect": (297.5, 277.0, 582.7, 292.8), "pt": (302.0, 287.8), "sz": 8},
-    "country_of_registration": {"rect": (12.5, 313.0, 296.5, 328.8), "pt": (18.0, 323.8), "sz": 8},
-    "truck_plate_details":     {"rect": (297.5, 311.1, 582.7, 328.3), "pt": (302.0, 321.8), "sz": 8},
-    "number_of_axles":         {"rect": (297.0, 383.1, 582.7, 400.3), "pt": (302.0, 393.8), "sz": 8},
-    "signatory_name":          {"rect": (12.5, 437.3, 297.0, 454.3), "pt": (18.0, 448.0), "sz": 10},
-    "department":              {"rect": (12.5, 454.3, 297.0, 471.3), "pt": (18.0, 465.0), "sz": 10, "bold": True},
+    "date_of_expiry":          {"rect": _r(12.0, 134.8, 176.4, 149.8), "pt": (18.0, 143.0), "sz": 8},
+    "date_of_issue":           {"rect": _r(176.4, 134.8, 352.0, 149.8), "pt": (182.0, 143.0), "sz": 8},
+    "permit_number":           {"rect": _r(352.0, 134.8, 582.7, 149.8), "pt": (357.0, 143.0), "sz": 8},
+    "email":                   {"rect": _r(12.0, 164.8, 152.0, 189.3), "pt": (18.0, 174.0), "sz": 8},
+    "tel_no":                  {"rect": _r(152.0, 164.8, 262.0, 189.3), "pt": (158.0, 174.0), "sz": 8},
+    "fax_no":                  {"rect": _r(262.0, 164.8, 362.0, 189.3), "pt": (268.0, 174.0), "sz": 8},
+    "importer_name":           {"rect": _r(362.0, 164.8, 582.7, 189.3), "pt": (368.0, 174.0), "sz": 8},
+    "importer_address":        {"rect": _r(12.0, 207.0, 582.7, 226.0), "pt": (18.0, 219.0), "sz": 8},
+    "item_sl_no":              {"rect": _r(12.0, 240.0, 297.0, 258.0), "pt": (18.0, 249.0), "sz": 8},
+    "chassis_number":          {"rect": _r(297.0, 242.0, 582.7, 258.0), "pt": (302.0, 252.0), "sz": 8},
+    "country_of_origin":       {"rect": _r(12.0, 275.0, 297.0, 294.0), "pt": (18.0, 286.0), "sz": 8},
+    "country_of_destination":  {"rect": _r(297.0, 275.0, 582.7, 294.0), "pt": (302.0, 286.0), "sz": 8},
+    "country_of_registration": {"rect": _r(12.0, 311.0, 297.0, 330.0), "pt": (18.0, 322.0), "sz": 8},
+    "truck_plate_details":     {"rect": _r(297.0, 311.0, 582.7, 330.0), "pt": (302.0, 320.0), "sz": 8},
+    "number_of_axles":         {"rect": _r(297.0, 383.0, 582.7, 402.0), "pt": (302.0, 392.0), "sz": 8},
+    "signatory_name":          {"rect": _r(12.0, 437.0, 297.0, 454.0), "pt": (18.0, 447.0), "sz": 10},
+    "department":              {"rect": _r(12.0, 454.0, 297.0, 474.0), "pt": (18.0, 468.0), "sz": 12, "bold": True},
 }
 
 AR_FIELDS = {
-    "type_of_truck":    {"rect": (12.5, 347.1, 296.5, 364.3), "sz": 8},
-    "type_of_goods":    {"rect": (297.0, 349.0, 582.7, 364.3), "sz": 8},
-    "place_of_loading": {"rect": (12.5, 383.1, 296.5, 400.3), "sz": 8},
-    "signatory_name_ar": {"rect": (297.0, 437.3, 582.7, 454.3), "sz": 10},
-    "department_ar":    {"rect": (297.0, 454.3, 582.7, 471.3), "sz": 10, "bold": True},
+    "type_of_truck":    {"rect": _r(12.0, 347.0, 297.0, 366.0), "sz": 8},
+    "type_of_goods":    {"rect": _r(297.0, 347.0, 582.7, 366.0), "sz": 8},
+    "place_of_loading": {"rect": _r(12.0, 383.0, 297.0, 402.0), "sz": 8},
+    "signatory_name_ar": {"rect": _r(297.0, 437.0, 582.7, 454.0), "sz": 10},
+    "department_ar":    {"rect": _r(297.0, 454.0, 582.7, 474.0), "sz": 12, "bold": True},
 }
 
 
@@ -60,52 +65,41 @@ def generate_permit(data, template_path, output_path):
     doc = pymupdf.open(template_path)
     page = doc[0]
 
-    for key, f in EN_FIELDS.items():
-        if key in data:
+    all_fields = {}
+    all_fields.update({k: ("en", v) for k, v in EN_FIELDS.items()})
+    all_fields.update({k: ("ar", v) for k, v in AR_FIELDS.items()})
+
+    for key, (_, f) in all_fields.items():
+        if key in data and data[key]:
             page.add_redact_annot(pymupdf.Rect(f["rect"]), fill=(1, 1, 1))
 
-    for key, f in AR_FIELDS.items():
-        if key in data:
-            page.add_redact_annot(pymupdf.Rect(f["rect"]), fill=(1, 1, 1))
+    page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE)
 
-    page.apply_redactions()
-
-    for key, f in EN_FIELDS.items():
+    for key, (ftype, f) in all_fields.items():
         val = data.get(key, "")
         if not val:
             continue
         val = str(val)
-        if has_arabic(val):
-            reshaped = arabic_reshaper.reshape(val)
-            display = get_display(reshaped)
+
+        is_ar = has_arabic(val) or ftype == "ar"
+
+        if is_ar:
+            if has_arabic(val):
+                reshaped = arabic_reshaper.reshape(val)
+                display = get_display(reshaped)
+            else:
+                display = val
             r = pymupdf.Rect(f["rect"])
-            text_rect = pymupdf.Rect(r.x0 + 3, r.y0 + 2, r.x1 - 3, r.y1 - 2)
+            text_rect = pymupdf.Rect(r.x0 + 2, r.y0 + 1, r.x1 - 2, r.y1 - 1)
             fp = FONT_BOLD_PATH if f.get("bold") else FONT_PATH
+            align = pymupdf.TEXT_ALIGN_RIGHT if has_arabic(val) else pymupdf.TEXT_ALIGN_LEFT
             page.insert_textbox(text_rect, display, fontsize=f["sz"],
                                 fontfile=fp, fontname="F-AR", color=(0, 0, 0),
-                                align=pymupdf.TEXT_ALIGN_RIGHT)
+                                align=align)
         else:
             fn = "hebo" if f.get("bold") else "helv"
             page.insert_text(pymupdf.Point(f["pt"][0], f["pt"][1]), val,
                              fontsize=f["sz"], fontname=fn, color=(0, 0, 0))
-
-    for key, f in AR_FIELDS.items():
-        val = data.get(key, "")
-        if not val:
-            continue
-        val = str(val)
-        if has_arabic(val):
-            reshaped = arabic_reshaper.reshape(val)
-            display = get_display(reshaped)
-        else:
-            display = val
-        r = pymupdf.Rect(f["rect"])
-        text_rect = pymupdf.Rect(r.x0 + 3, r.y0 + 2, r.x1 - 3, r.y1 - 2)
-        fp = FONT_BOLD_PATH if f.get("bold") else FONT_PATH
-        align = pymupdf.TEXT_ALIGN_RIGHT if has_arabic(val) else pymupdf.TEXT_ALIGN_LEFT
-        page.insert_textbox(text_rect, display, fontsize=f["sz"],
-                            fontfile=fp, fontname="F-AR", color=(0, 0, 0),
-                            align=align)
 
     doc.save(output_path)
     doc.close()
