@@ -1,8 +1,9 @@
 # MOTC Exceptional Load Permit - PDF Generator
 
-Internal workflow tool for Sohar Shipping to generate transport permit PDFs
-matching the format issued by the Oman Ministry of Transport, Communications
-& Information Technology for exceptional/heavy loads.
+Internal workflow tool for Sohar Shipping to generate transport permit PDFs.
+Uses the original document as a template and replaces only the variable data
+fields at their exact positions, keeping all logos, QR codes, borders, and
+static labels identical to the original.
 
 ## Usage
 
@@ -10,6 +11,7 @@ matching the format issued by the Oman Ministry of Transport, Communications
 
 ```bash
 python3 -I bot_build/motc_permit/generate_motc_permit.py \
+  --template path/to/template.pdf \
   --file bot_build/motc_permit/sample_input.json \
   --output MOTC_PERMIT_550326125154.pdf
 ```
@@ -18,6 +20,7 @@ python3 -I bot_build/motc_permit/generate_motc_permit.py \
 
 ```bash
 python3 -I bot_build/motc_permit/generate_motc_permit.py \
+  --template path/to/template.pdf \
   --json '{"permit_number":"550326125154","date_of_issue":"18/06/2026"}' \
   --output MOTC_PERMIT_550326125154.pdf
 ```
@@ -34,8 +37,15 @@ data = {
     "importer_name": "MUTRAH SHIPPING TRADING AGENCY LLC",
     # ... other fields
 }
-generate_permit(data, "output.pdf")
+generate_permit(data, "path/to/template.pdf", "output.pdf")
 ```
+
+### Template
+
+The `--template` argument points to the original PDF document. The generator
+opens it, whites out the value areas for fields present in the JSON, and
+inserts the new values at the exact same coordinates. Fields not in the JSON
+stay unchanged from the template.
 
 ## Input Fields
 
@@ -71,16 +81,19 @@ All fields are optional (defaults to blank when omitted).
 
 ## Dependencies
 
-- `reportlab` (PDF generation)
+- `PyMuPDF` (PDF template manipulation)
 - `arabic-reshaper` (Arabic text shaping)
 - `python-bidi` (bidirectional text)
+- `FreeSerif` font (for Arabic value text; pre-installed on most Linux)
 
-Install: `pip install reportlab arabic-reshaper python-bidi`
+Install: `pip install PyMuPDF arabic-reshaper python-bidi`
 
 ## Notes
 
-- Emblem and QR code positions are placeholders; the actual government seal
-  and Bayan QR code should be supplied as image files for production use.
-- Supports Arabic text in any field (auto-detected and reshaped).
+- Template-based: uses the original PDF so all logos, QR codes, borders,
+  labels, and static text are pixel-identical to the original.
+- Only the variable data fields are replaced; omitting a field from JSON
+  leaves the original value in place.
+- Arabic text in value fields is auto-detected, reshaped, and right-aligned.
 - The generator can be called from n8n via an Execute Command node or
   integrated into any Python-based workflow.
