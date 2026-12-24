@@ -73,7 +73,10 @@ def generate_permit(data, template_path, output_path):
         if key in data and data[key]:
             page.add_redact_annot(pymupdf.Rect(f["rect"]), fill=(1, 1, 1))
 
-    page.apply_redactions(images=pymupdf.PDF_REDACT_IMAGE_NONE)
+    page.apply_redactions(
+        images=pymupdf.PDF_REDACT_IMAGE_NONE,
+        graphics=pymupdf.PDF_REDACT_LINE_ART_NONE,
+    )
 
     for key, (ftype, f) in all_fields.items():
         val = data.get(key, "")
