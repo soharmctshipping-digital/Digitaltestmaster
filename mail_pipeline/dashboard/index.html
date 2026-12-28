@@ -116,7 +116,7 @@ a { color: var(--brand); }
 .tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .search { position: relative; }
 .search .ic { position: absolute; inset-inline-start: 12px; top: 50%; transform: translateY(-50%); color: var(--ink-2); }
-.search input { width: 260px; max-width: 100%; padding: 9px 12px 9px 38px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel-2); }
+.search input { width: 290px; max-width: 100%; padding: 9px 12px 9px 38px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel-2); }
 .search input::placeholder { color: var(--ink-2); }
 .fresh { font-size: 13px; color: var(--ink-2); }
 .btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); font-weight: 600; font-size: 14px; white-space: nowrap; }
@@ -243,6 +243,8 @@ table.data .num { text-align: end; font-variant-numeric: tabular-nums; }
 .row .meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 .row .date { font-size: 13px; color: var(--ink-2); white-space: nowrap; }
 .row .act { position: relative; z-index: 1; }
+.row .ref.mail { color: var(--ink); white-space: normal; overflow-wrap: anywhere; }
+@media (min-width: 1181px) { .searching .row { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1.4fr) minmax(0, 1.1fr) max-content max-content; } }
 .row.compact { grid-template-columns: minmax(0, 1fr) max-content; padding: 9px 12px; }
 .row.compact .meta { flex-wrap: nowrap; }
 .pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 99px; font-size: 12.5px; font-weight: 600; background: var(--panel-2); color: var(--ink-2); white-space: nowrap; }
@@ -402,7 +404,7 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
         <h1>Email Dashboard</h1>
       </div>
       <div class="tools">
-        <div class="search"><span class="ic" data-ic="search"></span><label class="sr" for="search">Search names, references and messages</label><input id="search" type="search" placeholder="Search names or references" autocomplete="off"></div>
+        <div class="search"><span class="ic" data-ic="search"></span><label class="sr" for="search">Search by name, email address, reference, phone, company or message</label><input id="search" type="search" placeholder="Search name, email or reference" autocomplete="off"></div>
         <button class="btn" type="button" id="refresh"><span class="ic" data-ic="refresh"></span>Refresh</button>
         <button class="btn" type="button" id="theme"><span class="ic" id="theme-ic"></span><span id="theme-txt" class="sr">Dark mode</span></button>
         <span class="fresh" id="fresh" aria-live="polite">Loading…</span>
@@ -621,7 +623,7 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
     var a = el('article', { 'class': 'row' + (compact ? ' compact' : '') + (state.busy[r.reference] ? ' busy' : ''), draggable: movable && !compact ? 'true' : null, 'data-ref': r.reference });
     a.appendChild(el('button', { 'class': 'open', type: 'button', 'aria-label': 'Open ' + r.reference + ', ' + (r.name || 'no name'), on: { click: function () { openDetail(item); } } },
       el('span', { 'class': 'avatar ' + cat.cls, 'aria-hidden': 'true', text: initials(r.name) }),
-      el('span', { 'class': 'idn' }, el('span', { 'class': 'who', dir: 'auto', text: r.name || 'No name' }), el('span', { 'class': 'ref', dir: 'auto', text: r.reference + (compact ? ' · ' + (isEnq ? serviceName(r) : roleName(r)) : '') }))));
+      el('span', { 'class': 'idn' }, el('span', { 'class': 'who', dir: 'auto', text: r.name || 'No name' }), el('span', { 'class': 'ref', dir: 'auto', text: r.reference + (compact ? ' · ' + (isEnq ? serviceName(r) : roleName(r)) : '') }), !compact && state.query.trim() && r.email ? el('span', { 'class': 'ref mail', dir: 'ltr', text: r.email }) : null)));
     if (compact) {
       a.appendChild(el('div', { 'class': 'meta' }, isEnq ? statusPill(r) : el('span', { 'class': 'pill', text: 'Job application' }), el('span', { 'class': 'date', text: shortDay(r.received) })));
       return a;
@@ -944,7 +946,8 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
   }
   function searchResults(v) {
     var found = 0;
-    v.appendChild(el('h2', { 'class': 'h2', text: 'Search results' }));
+    v.appendChild(el('h2', { 'class': 'h2' }, 'Search results for ', el('bdi', { text: '“' + state.query.trim() + '”' })));
+    v.appendChild(el('p', { 'class': 'empty', text: 'Searching every category by name, email address, reference, phone, company and message.' }));
     ['Customer Enquiries', 'Genuine Leads', 'Career'].forEach(function (key) {
       var isJob = key === 'Career';
       var list = (isJob ? (state.jobs || []) : (state.enq || []).filter(function (r) { return r.stage === key; })).filter(function (r) { return matches(r, isJob ? JOB_FIELDS : ENQ_FIELDS); });
@@ -992,10 +995,10 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
     if (name) { me.appendChild(el('span', { 'class': 'avatar', 'aria-hidden': 'true', text: initials(name) })); me.appendChild(el('div', null, el('strong', { dir: 'auto', text: name }), el('small', { text: 'Recorded with your actions' }))); }
     $('fresh').textContent = state.loadedAt ? 'Updated ' + new Date(state.loadedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Muscat' }) + ' Oman time' : (state.error ? 'Not loaded' : 'Loading…');
 
-    var v = $('view'); v.textContent = '';
-    if (state.view === 'overview') {
+    var v = $('view'); v.textContent = ''; v.classList.toggle('searching', loaded && !!state.query.trim());
+    if (loaded && state.query.trim()) searchResults(v);
+    else if (state.view === 'overview') {
       if (!loaded) v.appendChild(blank(state.error ? 'Nothing to show yet. No sample data is shown.' : 'Loading from the sheet…'));
-      else if (state.query.trim()) searchResults(v);
       else overview(v);
     } else if (state.view === 'Team') teamPage(v);
     else category(v, state.view);
