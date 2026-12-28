@@ -142,5 +142,10 @@ Sohar Shipping Team
   check fails, nothing is sent and the enquiry is marked for review.
 - Moves on the dashboard always open a confirmation pop-up first (from the button, from the detail
   panel, or after dragging an item onto a menu entry). Nothing changes until you confirm.
+- **Assigning leads.** Open a genuine lead and press **Assign to**, pick a name and confirm. The **Team**
+  page in the left-hand menu shows every team member and the leads assigned to them, with unassigned
+  leads at the bottom. To change the list of names, edit `team_members` in the `Settings` tab. Each
+  assignment is recorded in the `Assignments` tab with the time and who made it (needs edit access to
+  the sheet). Assigning does not email anyone and changes nothing in Outlook.
 - The dashboard's pictures are drawn in the page itself. To use photographs, supply image files you
   have the rights to and they can be added as files of the artifact.

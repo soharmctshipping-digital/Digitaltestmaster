@@ -265,7 +265,25 @@ dialog::backdrop { background: rgba(10, 22, 15, .45); -webkit-backdrop-filter: b
 #detail .sheet > header p { color: var(--ink-2); font-size: 13.5px; }
 .sheet-body { flex: 1; overflow-y: auto; padding: 18px 22px; display: flex; flex-direction: column; gap: 16px; }
 #detail-more { display: flex; flex-direction: column; gap: 16px; }
-.sheet-actions { padding: 14px 22px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 10px; }
+.sheet-actions { padding: 14px 22px; padding-inline-end: 78px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 10px; }
+.assign { position: relative; }
+.assign > .btn .ic:last-child { color: var(--ink-2); }
+.menu { position: absolute; inset-inline-start: 0; bottom: calc(100% + 8px); min-width: 230px; max-height: 470px; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 6px; display: flex; flex-direction: column; gap: 2px; z-index: 5; }
+.menu > p { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); padding: 6px 10px 4px; }
+.menu button { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 0; background: transparent; border-radius: 10px; text-align: start; color: var(--ink); font-weight: 500; }
+.menu button:hover, .menu button:focus-visible { background: var(--panel-2); }
+.menu button[aria-checked="true"] { background: var(--brand-soft); font-weight: 600; }
+.menu button .avatar { width: 26px; height: 26px; font-size: 10.5px; }
+.menu button .tick { margin-inline-start: auto; color: var(--brand); }
+.menu hr { border: 0; border-top: 1px solid var(--line); margin: 4px 2px; }
+.banner.c-team .glyph { background: var(--brand); }
+.tile .chipic.c-team { background: var(--brand-soft); color: var(--brand); }
+.member > header { align-items: center; }
+.member > header .avatar { width: 40px; height: 40px; font-size: 13px; }
+.member .count { font: 800 22px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.member .rows { max-height: 318px; overflow-y: auto; }
+.member.none { grid-column: 1 / -1; }
+.pill.who-pill { background: var(--brand-soft); color: var(--ink); }
 .block { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
 .block > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; cursor: pointer; border-radius: 16px; }
 .block > summary::-webkit-details-marker { display: none; }
@@ -402,7 +420,7 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
     <h2 id="confirm-title">Confirm the move</h2>
     <div class="route" id="confirm-route"></div>
     <p id="confirm-text"></p>
-    <label for="move-name">Your name (recorded with the move)
+    <label for="move-name">Your name (recorded with this action)
       <input id="move-name" name="move-name" type="text" maxlength="60" autocomplete="name" required>
     </label>
     <div class="err" id="confirm-err" role="alert"></div>
@@ -443,6 +461,7 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
     doc: '<path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300 7 7M17 17l1.700 1.700M18.700 5.300 17 7M7 17l-1.700 1.700"/>',
     moon: '<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 20.500a8 8 0 0 1 16 0"/>',
     chev: '<path d="m6 9 6 6 6-6"/>',
     eye: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>'
   };
@@ -451,7 +470,8 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
     'Customer Enquiries': { key: 'Customer Enquiries', cls: 'c-enq', color: 'var(--s-enq)', icon: 'mail', hint: 'Enquiries that are waiting for the customer, need a look, or are older.' },
     'Genuine Leads': { key: 'Genuine Leads', cls: 'c-lead', color: 'var(--s-lead)', icon: 'star', hint: 'High priority in Outlook. Staff take over from here.' }
   };
-  var VIEWS = [{ key: 'overview', title: 'Overview', icon: 'home' }, { key: 'Career', title: 'Career', icon: 'briefcase' }, { key: 'Customer Enquiries', title: 'Customer Enquiries', icon: 'mail' }, { key: 'Genuine Leads', title: 'Genuine Leads', icon: 'star' }];
+  var VIEWS = [{ key: 'overview', title: 'Overview', icon: 'home' }, { key: 'Career', title: 'Career', icon: 'briefcase' }, { key: 'Customer Enquiries', title: 'Customer Enquiries', icon: 'mail' }, { key: 'Genuine Leads', title: 'Genuine Leads', icon: 'star' }, { key: 'Team', title: 'Team', icon: 'users' }];
+  var TEAM_DEFAULT = ['Aabel', 'Ginu', 'Ron', 'Russel', 'Jelson', 'Ali', 'Saraj', 'Rubab', 'Basma'], NAME_OK = /^[A-Za-z0-9 .'@_\u0600-\u06FF-]+$/;
   var SERVICE = { sea: 'Sea freight', air: 'Air freight', land: 'Land freight', customs: 'Customs clearance', transit: 'Transit', project: 'Project cargo', warehouse: 'Warehousing', containers: 'Containers', agency: 'Ship agency' };
   var STATUS = {
     awaiting_customer: ['Waiting for customer', 'wait', 'clock'], needs_review: ['Needs review', 'review', 'alert'], backlog: ['Older enquiry', '', ''],
@@ -461,7 +481,7 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
   var LANG = { en: 'English', ar: 'Arabic', hi: 'Hindi', ur: 'Urdu', fr: 'French', zh: 'Chinese', fa: 'Persian', tr: 'Turkish', de: 'German', es: 'Spanish' };
   var PERIODS = [['30', 'Last 30 days'], ['90', 'Last 90 days'], ['all', 'All time']];
   var store = { get: function (k) { try { return localStorage.getItem('sstmail.' + k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem('sstmail.' + k, v); } catch (e) {} } };
-  var state = { mcp: null, enq: null, jobs: null, settings: {}, loadedAt: 0, error: '', view: 'overview', filter: {}, period: 'all', query: '', busy: {}, open: null, pending: null, tables: {}, dragFrom: null };
+  var state = { mcp: null, enq: null, jobs: null, assign: [], assignMap: {}, settings: {}, loadedAt: 0, error: '', view: 'overview', filter: {}, period: 'all', query: '', busy: {}, open: null, pending: null, tables: {}, dragFrom: null };
   if (VIEWS.some(function (v) { return v.key === store.get('view'); })) state.view = store.get('view');
   if (PERIODS.some(function (p) { return p[0] === store.get('period'); })) state.period = store.get('period');
 
@@ -538,7 +558,7 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
     return 'The sheet could not be read (' + (code || 'unknown problem') + ').';
   }
   function denied(err) { return ['not_granted', 'blocked_by_policy', 'capability_disabled', 'capability_removed', 'user_changed'].indexOf(err && err.code) >= 0; }
-  var RANGES = { enq: 'Enquiries!A1:AM5000', jobs: 'Job_Applications!A1:O5000', settings: 'Settings!A1:B60' };
+  var RANGES = { enq: 'Enquiries!A1:AM5000', jobs: 'Job_Applications!A1:O5000', settings: 'Settings!A1:B60', assign: 'Assignments!A1:D5000' };
   function onData(kind, ev) {
     if (ev.type === 'error') {
       state.error = explain(ev.error);
@@ -547,6 +567,7 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
     }
     var rows = toObjects(valuesOf(ev.result));
     if (kind === 'settings') { state.settings = {}; rows.forEach(function (r) { if (r.key) state.settings[r.key] = r.value || ''; }); }
+    else if (kind === 'assign') { state.assign = rows.filter(function (r) { return r.reference; }); state.assignMap = {}; state.assign.forEach(function (r) { state.assignMap[r.reference] = r; }); }
     else state[kind] = rows.filter(function (r) { return r.reference; });
     state.error = '';
     state.loadedAt = (ev.result.cache && ev.result.cache.storedAt) || Date.now();
@@ -559,16 +580,24 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
   }
   function reload() {
     if (!state.mcp) return Promise.resolve();
-    var jobs = Object.keys(RANGES).map(function (kind) {
-      return state.mcp.callTool(SHEETS, 'get_values', { spreadsheetId: SHEET_ID, range: RANGES[kind] }, { cache: false })
-        .then(function (res) { onData(kind, { type: 'data', result: res }); }, function (err) { onData(kind, { type: 'error', error: err }); });
-    });
-    return Promise.all(jobs);
+    return Promise.all(Object.keys(RANGES).map(readKind));
+  }
+  function readKind(kind) {
+    return state.mcp.callTool(SHEETS, 'get_values', { spreadsheetId: SHEET_ID, range: RANGES[kind] }, { cache: false })
+      .then(function (res) { onData(kind, { type: 'data', result: res }); }, function (err) { onData(kind, { type: 'error', error: err }); });
   }
 
   /* ---------- shared pieces ---------- */
   function enquiries() { return (state.enq || []).filter(function (r) { return r.stage !== 'Career'; }); }
-  function count(key) { return key === 'Career' ? (state.jobs || []).length : (state.enq || []).filter(function (r) { return r.stage === key; }).length; }
+  /* Team: names come from the Settings key team_members; the Assignments tab is a log and the last row for a reference wins. */
+  function team() {
+    var list = String(state.settings.team_members || '').split(/[;,\n]/).map(function (x) { return x.trim(); }).filter(function (x) { return x && x.length <= 40 && NAME_OK.test(x); });
+    return list.length ? list.filter(function (x, i) { return list.indexOf(x) === i; }) : TEAM_DEFAULT;
+  }
+  function assignedTo(ref) { var a = state.assignMap[ref]; return a && a.assigned_to ? String(a.assigned_to).trim() : ''; }
+  function leads() { return (state.enq || []).filter(function (r) { return r.stage === 'Genuine Leads'; }); }
+  function whoPill(r) { var a = assignedTo(r.reference); return el('span', { 'class': 'pill' + (a ? ' who-pill' : '') }, icon('user'), a ? el('bdi', { text: a }) : 'Not assigned'); }
+  function count(key) { if (key === 'Team') return leads().filter(function (r) { return assignedTo(r.reference); }).length; return key === 'Career' ? (state.jobs || []).length : (state.enq || []).filter(function (r) { return r.stage === key; }).length; }
   function statusKey(r) {
     var key = r.status;
     if (r.stage === 'Genuine Leads' && (key === 'complete' || key === 'details_missing') && r.missing_count !== '') key = Number(r.missing_count) === 0 ? 'complete' : 'details_missing';
@@ -601,7 +630,7 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
     var meta = el('div', { 'class': 'meta' });
     if (isEnq) {
       meta.appendChild(statusPill(r));
-      if (r.stage === 'Genuine Leads') meta.appendChild(el('span', { 'class': 'pill high' }, icon('flag'), 'High priority'));
+      if (r.stage === 'Genuine Leads') { meta.appendChild(el('span', { 'class': 'pill high' }, icon('flag'), 'High priority')); meta.appendChild(whoPill(r)); }
       var need = Number(r.required_count || 0), have = Number(r.answered_count || 0), miss = Number(r.missing_count || 0);
       if (need > 0 && r.primary_service) {
         var b = el('b'); b.style.width = Math.round(100 * Math.min(1, have / need)) + '%';
@@ -800,6 +829,9 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
     if (rest) top.push({ name: 'Other roles', values: [rest] });
     grid.appendChild(chartCard('roles', 'Roles applied for', 'Job applications by role', rankedBars(top, [['Applications', 'var(--s-career)']]), { head: ['Role', 'Applications'], rows: roles.map(function (d) { return [d.name, String(d.values[0])]; }) }));
 
+    var byWho = tally(GL, function (r) { return assignedTo(r.reference) || 'Not assigned'; }).map(function (g) { return { name: g.name, values: [g.rows.length] }; });
+    grid.appendChild(chartCard('team', 'Leads by team member', 'Genuine leads and who looks after them', byWho.length ? rankedBars(byWho, [['Genuine Leads', 'var(--s-lead)']]) : el('p', { 'class': 'empty', text: 'No genuine leads in this period.' }), { head: ['Team member', 'Genuine leads'], rows: byWho.map(function (d) { return [d.name, String(d.values[0])]; }) }));
+
     var langs = tally(E, function (r) { var l = String(r.language || '').slice(0, 2).toLowerCase(); return l ? (LANG[l] || l.toUpperCase()) : 'Not recorded'; }).map(function (g) { return { name: g.name, values: [g.rows.length] }; });
     var pages = tally(E, function (r) { var p = String(r.source_page || '').trim(); if (!p) return null; return p.replace(/^https?:\/\/[^/]+/i, '').replace(/[?#].*$/, '') || '/'; }).slice(0, 5).map(function (g) { return { name: g.name, values: [g.rows.length] }; });
     var extra = el('div', { 'class': 'stack' }, rankedBars(langs, [['Enquiries', 'var(--s-plain)']]));
@@ -822,7 +854,7 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
   var FILTERS = {
     'Customer Enquiries': [['all', 'All', function () { return true; }], ['review', 'Needs review', function (r) { return r.status === 'needs_review' || r.status === 'email_pending'; }], ['waiting', 'Waiting for customer', function (r) { return r.status === 'awaiting_customer'; }], ['problem', 'Email failed', function (r) { return r.status === 'email_failed'; }],
       ['other', 'Other', function (r) { return ['needs_review', 'email_pending', 'awaiting_customer', 'email_failed'].indexOf(r.status) < 0; }]],
-    'Genuine Leads': [['all', 'All', function () { return true; }], ['complete', 'Details complete', function (r) { return statusKey(r) === 'complete'; }], ['missing', 'Details missing', function (r) { return statusKey(r) === 'details_missing'; }]],
+    'Genuine Leads': [['all', 'All', function () { return true; }], ['complete', 'Details complete', function (r) { return statusKey(r) === 'complete'; }], ['missing', 'Details missing', function (r) { return statusKey(r) === 'details_missing'; }], ['unassigned', 'Not assigned', function (r) { return !assignedTo(r.reference); }]],
     'Career': [['all', 'All', function () { return true; }], ['cv', 'With a CV', function (r) { return !!r.cv_file_name; }], ['form', 'Sent through the contact form', function (r) { return /contact form/i.test(r.status || ''); }]]
   };
   function category(v, key) {
@@ -877,6 +909,39 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
       v.appendChild(el('section', { 'class': 'group' }, el('h3', null, el('bdi', { text: g.name }), el('span', { text: String(g.rows.length) })), box));
     });
   }
+  /* ---------- team page: every member and the genuine leads assigned to them ---------- */
+  function teamPage(v) {
+    var ban = el('section', { 'class': 'banner c-team' }, el('span', { 'class': 'glyph' }, icon('users')), el('div', { 'class': 'txt' }, el('h2', { text: 'Team' }), el('p', { text: 'Every team member and the genuine leads assigned to them. Open a lead and use "Assign to" to change who looks after it.' })));
+    var waves = el('div', { 'class': 'waves', 'aria-hidden': 'true' });
+    waves.innerHTML = '<svg viewBox="0 0 300 120" preserveAspectRatio="none" width="100%" height="100%"><g fill="none" stroke-width="5" stroke-linecap="round" style="stroke:var(--brand)" opacity=".3"><path d="M20 30c30-16 50 16 80 0s50 16 80 0 50 16 80 0 50 16 60 6"/><path d="M40 60c30-16 50 16 80 0s50 16 80 0 50 16 80 0 50 16 60 6"/><path d="M60 90c30-16 50 16 80 0s50 16 80 0 50 16 80 0 50 16 60 6"/></g></svg>';
+    ban.appendChild(waves);
+    v.appendChild(ban);
+    if (state.enq === null) { v.appendChild(blank(state.error ? 'Nothing to show yet. No sample data is shown.' : 'Loading from the sheet…')); return; }
+    var all = leads(), names = team().slice(), by = {}, none = [];
+    names.forEach(function (n) { by[n] = []; });
+    all.forEach(function (r) { var a = assignedTo(r.reference); if (!a) { none.push(r); return; } if (!by[a]) { by[a] = []; names.push(a); } by[a].push(r); });
+    var busy = names.filter(function (n) { return by[n].length; }).length;
+    var tiles = el('div', { 'class': 'tiles' });
+    tiles.appendChild(tile('star', 'c-lead', 'Genuine Leads', String(all.length), 'All leads right now', function () { go('Genuine Leads', 'all'); }));
+    tiles.appendChild(tile('check', 'good', 'Assigned', String(all.length - none.length), all.length ? pct(all.length - none.length, all.length) + '% of leads have an owner' : 'No leads yet'));
+    tiles.appendChild(tile('alert', none.length ? 'warn' : '', 'Not assigned', String(none.length), none.length ? 'Waiting for someone to take them' : 'Every lead has an owner', function () { var n = document.getElementById('team-none'); if (n) n.scrollIntoView({ block: 'start' }); }));
+    tiles.appendChild(tile('users', 'c-team', 'Team members', String(names.length), busy + ' of ' + names.length + ' have leads'));
+    v.appendChild(tiles);
+    var byNew = function (a, b) { return String(b.received).localeCompare(String(a.received)); };
+    var card = function (name, list, isNone) {
+      var shown = list.filter(function (r) { return matches(r, ENQ_FIELDS); }).sort(byNew);
+      var body = shown.length ? el('div', { 'class': 'rows' }) : el('p', { 'class': 'empty', text: state.query.trim() && list.length ? 'Nothing matches the search.' : isNone ? 'Every genuine lead is assigned.' : 'No leads assigned.' });
+      shown.forEach(function (r) { body.appendChild(row({ type: 'enq', row: r }, true)); });
+      return el('section', { 'class': 'card member' + (isNone ? ' none' : ''), id: isNone ? 'team-none' : null, 'data-member': name },
+        el('header', null, el('span', { 'class': 'avatar' + (isNone ? '' : ' c-lead'), 'aria-hidden': 'true' }, isNone ? icon('user') : initials(name)),
+          el('div', { 'class': 't' }, el('h3', null, el('bdi', { text: name })), el('p', { text: list.length === 1 ? '1 genuine lead' : list.length + ' genuine leads' })),
+          el('span', { 'class': 'count', 'aria-hidden': 'true', text: String(list.length) })), body);
+    };
+    var grid = el('div', { 'class': 'grid' });
+    names.forEach(function (n) { grid.appendChild(card(n, by[n], false)); });
+    grid.appendChild(card('Not assigned', none, true));
+    v.appendChild(grid);
+  }
   function searchResults(v) {
     var found = 0;
     v.appendChild(el('h2', { 'class': 'h2', text: 'Search results' }));
@@ -924,7 +989,7 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
       else { mode.className = 'mode good'; mode.appendChild(icon('check')); mode.appendChild(el('span', { text: 'Live. Automatic emails are on' + (S.go_live_time ? ' since ' + when(S.go_live_time) : '') + '.' })); }
     }
     var me = $('me'), name = store.get('name'); me.textContent = ''; me.hidden = !name;
-    if (name) { me.appendChild(el('span', { 'class': 'avatar', 'aria-hidden': 'true', text: initials(name) })); me.appendChild(el('div', null, el('strong', { dir: 'auto', text: name }), el('small', { text: 'Recorded with your moves' }))); }
+    if (name) { me.appendChild(el('span', { 'class': 'avatar', 'aria-hidden': 'true', text: initials(name) })); me.appendChild(el('div', null, el('strong', { dir: 'auto', text: name }), el('small', { text: 'Recorded with your actions' }))); }
     $('fresh').textContent = state.loadedAt ? 'Updated ' + new Date(state.loadedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Muscat' }) + ' Oman time' : (state.error ? 'Not loaded' : 'Loading…');
 
     var v = $('view'); v.textContent = '';
@@ -932,7 +997,8 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
       if (!loaded) v.appendChild(blank(state.error ? 'Nothing to show yet. No sample data is shown.' : 'Loading from the sheet…'));
       else if (state.query.trim()) searchResults(v);
       else overview(v);
-    } else category(v, state.view);
+    } else if (state.view === 'Team') teamPage(v);
+    else category(v, state.view);
   }
 
   /* ---------- tooltip (hover and keyboard focus show the same) ---------- */
@@ -984,14 +1050,16 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
       var st = STATUS[statusKey(r)] || [r.status, ''];
       var services = String(r.all_services || '').split(',').map(function (x) { x = x.trim(); return SERVICE[x] || x; }).filter(Boolean).join(', ');
       body.appendChild(block('Customer', true, kv([['Email', r.email], ['Phone', r.phone], ['Company', r.company], ['Position', r.position], ['Contact by', r.contact_by], ['Links', l1 || l2 ? links : '']])));
-      body.appendChild(block('Enquiry', true, kv([['Status', st[0]], ['Note', r.review_reason], ['Services', services], ['Chosen on the website', r.website_service], ['Summary', r.summary], ['Came from page', r.source_page], ['Attachments', r.attachments], ['Promoted', r.promoted_at ? when(r.promoted_at) + (r.promoted_by ? ' by ' + r.promoted_by : '') : '']])));
+      body.appendChild(block('Enquiry', true, kv([['Status', st[0]], ['Note', r.review_reason], ['Services', services], ['Chosen on the website', r.website_service], ['Summary', r.summary], ['Came from page', r.source_page], ['Attachments', r.attachments], ['Promoted', r.promoted_at ? when(r.promoted_at) + (r.promoted_by ? ' by ' + r.promoted_by : '') : ''], ['Assigned to', r.stage === 'Genuine Leads' ? (assignedTo(r.reference) || 'Not assigned') : '']])));
       if (r.full_message) body.appendChild(block('Message as written', false, el('p', { 'class': 'quote', dir: 'auto', text: r.full_message })));
       var more = el('div', { id: 'detail-more' }, el('p', { 'class': 'empty', text: 'Loading the details…' }));
       body.appendChild(more);
       loadMore(r.reference, more);
       if (r.stage === 'Customer Enquiries' || r.stage === 'Genuine Leads') {
         var to = r.stage === 'Genuine Leads' ? 'to_enquiries' : 'to_leads';
-        sheet.appendChild(el('div', { 'class': 'sheet-actions' }, el('button', { 'class': 'btn primary', type: 'button', id: 'detail-move', on: { click: function () { askMove(r.reference, to); } } }, icon(to === 'to_leads' ? 'star' : 'reply'), to === 'to_leads' ? 'Move to Genuine Leads' : 'Move back to Customer Enquiries')));
+        var foot = el('div', { 'class': 'sheet-actions' }, el('button', { 'class': 'btn primary', type: 'button', id: 'detail-move', on: { click: function () { askMove(r.reference, to); } } }, icon(to === 'to_leads' ? 'star' : 'reply'), to === 'to_leads' ? 'Move to Genuine Leads' : 'Move back to Customer Enquiries'));
+        if (r.stage === 'Genuine Leads') foot.appendChild(assignControl(r));
+        sheet.appendChild(foot);
       }
     }
     if (!$('detail').open) $('detail').showModal();
@@ -1039,6 +1107,8 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
         host.appendChild(block('Emails (' + msgs.length + ')', false, box));
       }
       var evs = all[2].filter(function (e) { return e.reference === ref && String(e.action || '').indexOf('outlook_') !== 0; });
+      evs = evs.concat(state.assign.filter(function (a) { return a.reference === ref; }).map(function (a) { return { time: a.time, action: a.assigned_to ? 'assigned to ' + a.assigned_to : 'assignment removed', by_whom: a.assigned_by }; }))
+        .sort(function (a, b) { return String(a.time).localeCompare(String(b.time)); });
       if (evs.length) {
         var ol = el('ol', { 'class': 'events' });
         evs.forEach(function (e) { ol.appendChild(el('li', null, el('time', { text: when(e.time) }), String(e.action || '').replace(/_/g, ' ') + (e.result ? ': ' + e.result : '') + (e.by_whom && e.by_whom !== 'system' ? ' (' + e.by_whom + ')' : ''))); });
@@ -1052,12 +1122,76 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
     });
   }
 
+  /* ---------- assigning a lead to a team member ---------- */
+  function assignControl(r) {
+    var cur = assignedTo(r.reference);
+    var btn = el('button', { 'class': 'btn', type: 'button', id: 'detail-assign', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': 'assign-menu' }, icon('user'), cur ? el('span', null, 'Assigned to ', el('bdi', { text: cur })) : 'Assign to', icon('chev'));
+    var menu = el('div', { 'class': 'menu', id: 'assign-menu', role: 'menu', 'aria-label': 'Assign to', hidden: true }, el('p', { text: 'Assign to' }));
+    var shut = function (focus) { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); if (focus) btn.focus(); };
+    var items = function () { return Array.prototype.slice.call(menu.querySelectorAll('button')); };
+    team().forEach(function (n) {
+      menu.appendChild(el('button', { type: 'button', role: 'menuitemradio', 'aria-checked': n === cur ? 'true' : 'false', 'data-name': n, on: { click: function () { shut(false); askAssign(r.reference, n); } } },
+        el('span', { 'class': 'avatar c-lead', 'aria-hidden': 'true', text: initials(n) }), el('bdi', { text: n }), n === cur ? el('span', { 'class': 'tick' }, icon('check')) : null));
+    });
+    if (cur) {
+      menu.appendChild(el('hr'));
+      menu.appendChild(el('button', { type: 'button', role: 'menuitem', 'data-name': '', on: { click: function () { shut(false); askAssign(r.reference, ''); } } }, icon('x'), 'Remove assignment'));
+    }
+    btn.addEventListener('click', function () {
+      if (!menu.hidden) { shut(false); return; }
+      menu.hidden = false; btn.setAttribute('aria-expanded', 'true');
+      var list = items(); (list.filter(function (b) { return b.getAttribute('aria-checked') === 'true'; })[0] || list[0]).focus();
+    });
+    menu.addEventListener('keydown', function (e) {
+      var list = items(), i = list.indexOf(document.activeElement);
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); state.menuEsc = Date.now(); shut(true); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); list[(i + 1) % list.length].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); list[(i - 1 + list.length) % list.length].focus(); }
+      else if (e.key === 'Home') { e.preventDefault(); list[0].focus(); }
+      else if (e.key === 'End') { e.preventDefault(); list[list.length - 1].focus(); }
+      else if (e.key === 'Tab') shut(false);
+    });
+    var wrap = el('div', { 'class': 'assign' }, btn, menu);
+    wrap.addEventListener('focusout', function (e) { if (!menu.hidden && e.relatedTarget && !wrap.contains(e.relatedTarget)) shut(false); });
+    return wrap;
+  }
+  $('detail').addEventListener('click', function (e) { var m = document.getElementById('assign-menu'); if (m && !m.hidden && !e.target.closest('.assign')) { m.hidden = true; $('detail-assign').setAttribute('aria-expanded', 'false'); } });
+  $('detail').addEventListener('cancel', function (e) { if (Date.now() - (state.menuEsc || 0) < 400) { e.preventDefault(); return; } var m = document.getElementById('assign-menu'); if (m && !m.hidden) { e.preventDefault(); m.hidden = true; $('detail-assign').setAttribute('aria-expanded', 'false'); $('detail-assign').focus(); } });
+  function askAssign(ref, to) {
+    if (!state.mcp) { toast('Assigning is not available in this view.', true); return; }
+    var r = (state.enq || []).filter(function (x) { return x.reference === ref; })[0], cur = r ? assignedTo(ref) : '';
+    if (!r || cur === to) return;
+    state.pending = { kind: 'assign', ref: ref, to: to };
+    $('confirm-title').textContent = to ? 'Assign this lead to ' + to + '?' : 'Remove the assignment from this lead?';
+    var route = $('confirm-route'); route.textContent = '';
+    route.appendChild(el('span', { 'class': 'stop' }, icon('user'), el('bdi', { text: cur || 'Not assigned' }))); route.appendChild(icon('arrow')); route.appendChild(el('span', { 'class': 'stop' }, icon('user'), el('bdi', { text: to || 'Not assigned' })));
+    $('confirm-text').textContent = ref + ' (' + (r.name || 'no name') + ') ' + (to ? 'will be listed under ' + to + ' on the Team page.' : 'will be listed as not assigned on the Team page.') + ' Nothing changes in Outlook and no email is sent.';
+    $('confirm-ok').textContent = to ? 'Confirm assignment' : 'Remove assignment';
+    $('confirm-err').textContent = '';
+    $('move-name').value = store.get('name') || '';
+    $('confirm').showModal();
+    $('move-name').focus();
+  }
+  function doAssign(ref, to, user) {
+    state.busy[ref] = true; render();
+    var done = function () { delete state.busy[ref]; render(); };
+    state.mcp.callTool(SHEETS, 'append_values', { spreadsheetId: SHEET_ID, range: 'Assignments!A1', values: [[omanNow(), ref, to, user]] })
+      .then(function () {
+        var rec = { time: omanNow(), reference: ref, assigned_to: to, assigned_by: user };
+        state.assign = state.assign.concat([rec]); state.assignMap[ref] = rec;
+        toast(to ? ref + ' is now assigned to ' + to + '.' : 'The assignment was removed from ' + ref + '.');
+        if ($('detail').open && state.open && state.open.row.reference === ref) openDetail(state.open);
+      }, function (err) { toast('The assignment was not saved. ' + explain(err), true); })
+      .then(done, done);
+  }
+
   /* ---------- moving: every move is confirmed in a pop-up first ---------- */
   function askMove(ref, direction) {
     if (!state.mcp) { toast('Moves are not available in this view.', true); return; }
     var r = (state.enq || []).filter(function (x) { return x.reference === ref; })[0];
     if (!r) return;
-    state.pending = { ref: ref, direction: direction };
+    state.pending = { kind: 'move', ref: ref, direction: direction };
+    $('confirm-ok').textContent = 'Confirm move';
     var from = direction === 'to_leads' ? 'Customer Enquiries' : 'Genuine Leads', to = direction === 'to_leads' ? 'Genuine Leads' : 'Customer Enquiries';
     $('confirm-title').textContent = direction === 'to_leads' ? 'Move this enquiry to Genuine Leads?' : 'Move this lead back to Customer Enquiries?';
     var route = $('confirm-route'); route.textContent = '';
@@ -1077,7 +1211,8 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
     if (name.length < 2 || !/^[A-Za-z0-9 .'@_\u0600-\u06FF-]+$/.test(name)) { $('confirm-err').textContent = 'Enter your name using letters and spaces only.'; return; }
     store.set('name', name);
     var p = state.pending; state.pending = null; $('confirm').close();
-    if (p) doMove(p.ref, p.direction, name);
+    if (p && p.kind === 'assign') doAssign(p.ref, p.to, name);
+    else if (p) doMove(p.ref, p.direction, name);
   });
   $('confirm').addEventListener('cancel', function () { state.pending = null; });
   function wait(t) { return new Promise(function (r) { setTimeout(r, t); }); }

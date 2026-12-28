@@ -135,6 +135,12 @@ out at its next hourly run. The page holds no customer data and no keys.
 
 `Commands` columns: `command_id, time, reference, direction, user, status, result, done_at`.
 
+**Team and assignments.** The "Assign to" button in a genuine lead's detail panel appends a row to the
+`Assignments` tab (`append_values`; columns `time, reference, assigned_to, assigned_by`). The tab is a log:
+the last row for a reference is the current owner, and an empty `assigned_to` means not assigned. The
+names come from the Settings key `team_members` (separated by semicolons). The Team page lists every
+member with their genuine leads. No workflow reads this tab, and nothing changes in Outlook.
+
 ### Trigger and Reconcile never overlap on one email
 
 A trigger run of SST MAIL 1 handles only emails up to 15 minutes old; a Reconcile run only emails at
