@@ -7,6 +7,7 @@
 <meta name="claude:search" content="A live email dashboard for a shipping company. It reads a Google Sheet through the viewer's own connection. The Overview page shows totals, the split between Career, Customer Enquiries and Genuine Leads, services, statuses, replies and what needs attention. Each category has its own page, grouped by role or service. Staff open an item to see what the customer gave and what is missing, and move an enquiry between Customer Enquiries and Genuine Leads after confirming in a pop-up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Figtree:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<script>try { var t = localStorage.getItem('sstmail.theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
 <style>
 /* Layout idea: a soft green harbour backdrop; a glass sidebar on the left carries the logo and the four views; one white rounded panel holds the titles and the current view; details slide in from the right and every move is confirmed in a pop-up. */
 :root {
@@ -124,6 +125,7 @@ a { color: var(--brand); }
 .btn.primary:hover { background: var(--brand); border-color: var(--brand); }
 :root[data-theme="dark"] .btn.primary { color: #06140c; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.primary { color: #06140c; } }
+#theme { padding: 8px 10px; }
 .btn.small { padding: 6px 11px; font-size: 13px; border-radius: 10px; }
 .btn[disabled] { opacity: .55; cursor: default; }
 .notes { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
@@ -374,6 +376,7 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
       <div class="tools">
         <div class="search"><span class="ic" data-ic="search"></span><label class="sr" for="search">Search names, references and messages</label><input id="search" type="search" placeholder="Search names or references" autocomplete="off"></div>
         <button class="btn" type="button" id="refresh"><span class="ic" data-ic="refresh"></span>Refresh</button>
+        <button class="btn" type="button" id="theme"><span class="ic" id="theme-ic"></span><span id="theme-txt" class="sr">Dark mode</span></button>
         <span class="fresh" id="fresh" aria-live="polite">Loading…</span>
       </div>
     </div>
@@ -428,6 +431,8 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
     users: '<circle cx="9" cy="8.500" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 5.200a3.500 3.500 0 0 1 0 6.600M18 14.200a6.500 6.500 0 0 1 3.500 5.800"/>',
     flag: '<path d="M5 21V4M5 4.500h11l-2 4 2 4H5"/>',
     doc: '<path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300 7 7M17 17l1.700 1.700M18.700 5.300 17 7M7 17l-1.700 1.700"/>',
+    moon: '<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>',
     eye: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>'
   };
   var CATS = {
@@ -1100,6 +1105,28 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
       })
       .then(done, done);
   }
+
+  /* ---------- light and dark mode ---------- */
+  function themeNow() {
+    var a = document.documentElement.getAttribute('data-theme');
+    if (a === 'light' || a === 'dark') return a;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function paintTheme() {
+    var next = themeNow() === 'dark' ? 'light' : 'dark';
+    $('theme-ic').innerHTML = '<svg viewBox="0 0 24 24">' + IC[next === 'dark' ? 'moon' : 'sun'] + '</svg>';
+    $('theme-txt').textContent = next === 'dark' ? 'Dark mode' : 'Light mode';
+    $('theme').setAttribute('data-tip', 'Switch to ' + next + ' mode');
+  }
+  $('theme-ic').setAttribute('aria-hidden', 'true');
+  $('theme').addEventListener('click', function () {
+    var next = themeNow() === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    store.set('theme', next);
+    paintTheme();
+  });
+  if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', paintTheme); }
+  paintTheme();
 
   /* ---------- start ---------- */
   $('search').value = '';
