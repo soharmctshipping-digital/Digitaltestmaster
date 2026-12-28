@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Email enquiry pipeline</title>
+<meta name="claude:search" content="A live board for a shipping company's email enquiries. It reads a Google Sheet through the viewer's own connection and shows three columns: Career, Customer Enquiries and Genuine Leads, grouped by role or service. Staff open a card to see what the customer gave and what is still missing, and drag a card to move the enquiry in Outlook. Also called a lead board, enquiry tracker or kanban.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+/* Layout idea: a three-lane board (Career | Customer Enquiries | Genuine Leads) under a slim status bar; lanes become tabs on a phone; details open in a side sheet. */
+:root {
+  --bg: #f3f6fa;
+  --surface: #ffffff;
+  --surface-2: #e9eef5;
+  --ink: #14202e;
+  --ink-2: #4a5a6d;
+  --line: #cfd8e3;
+  --blue: #0b5fd0;
+  --blue-soft: #dfeafb;
+  --green: #17794a;
+  --green-soft: #dcf1e5;
+  --red: #c22f2f;
+  --red-soft: #fbe3e1;
+  --amber: #8a5a00;
+  --amber-soft: #fdeecb;
+  --shadow: 0 1px 2px rgba(20, 32, 46, .08), 0 4px 14px rgba(20, 32, 46, .06);
+  --font-display: "Barlow Semi Condensed", "IBM Plex Sans Arabic", "Segoe UI", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0e151d; --surface: #17212c; --surface-2: #1f2c3a; --ink: #e8eef5; --ink-2: #a9b7c6; --line: #33445a;
+    --blue: #6aa8ff; --blue-soft: #16304f; --green: #58c990; --green-soft: #143525; --red: #ff8a80; --red-soft: #43201e;
+    --amber: #f2c14e; --amber-soft: #3d3113; --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 4px 14px rgba(0, 0, 0, .3);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e151d; --surface: #17212c; --surface-2: #1f2c3a; --ink: #e8eef5; --ink-2: #a9b7c6; --line: #33445a;
+  --blue: #6aa8ff; --blue-soft: #16304f; --green: #58c990; --green-soft: #143525; --red: #ff8a80; --red-soft: #43201e;
+  --amber: #f2c14e; --amber-soft: #3d3113; --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 4px 14px rgba(0, 0, 0, .3);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.45 var(--font-body); display: flex; flex-direction: column; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+header.top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mark { width: 30px; height: 30px; flex: none; }
+.brand h1 { margin: 0; font: 600 21px/1.1 var(--font-display); letter-spacing: .01em; color: var(--blue); text-wrap: balance; }
+.brand small { display: block; font: 400 12px/1.2 var(--font-body); color: var(--ink-2); }
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-inline-start: auto; }
+.tools input[type="search"] { width: min(240px, 60vw); padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+.btn { padding: 7px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font-weight: 500; }
+.btn:hover { border-color: var(--blue); }
+.btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+:root[data-theme="dark"] .btn.primary { color: #06121f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.primary { color: #06121f; } }
+.btn[disabled] { opacity: .55; cursor: not-allowed; }
+.fresh { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+.modes { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 16px; }
+.modes:empty { display: none; }
+.note { display: flex; gap: 8px; align-items: baseline; padding: 6px 10px; border-radius: 6px; font-size: 13px; background: var(--surface-2); border-inline-start: 4px solid var(--ink-2); }
+.note.warn { background: var(--amber-soft); border-color: var(--amber); }
+.note.bad { background: var(--red-soft); border-color: var(--red); }
+.note.good { background: var(--green-soft); border-color: var(--green); }
+
+.tabs { display: none; gap: 6px; padding: 4px 16px 8px; }
+.tabs button { flex: 1; padding: 8px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font-weight: 500; }
+.tabs button[aria-selected="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+:root[data-theme="dark"] .tabs button[aria-selected="true"] { color: #06121f; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tabs button[aria-selected="true"] { color: #06121f; } }
+
+main.board { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 8px 16px 16px; }
+.lane { min-width: 0; min-height: 0; display: flex; flex-direction: column; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; }
+.lane.drop-ok { outline: 3px dashed var(--blue); outline-offset: -3px; }
+.lane > header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.lane h2 { margin: 0; font: 600 18px/1.2 var(--font-display); letter-spacing: .01em; }
+.badge { min-width: 26px; padding: 1px 8px; border-radius: 999px; background: var(--ink); color: var(--bg); font: 600 13px/1.5 var(--font-body); text-align: center; font-variant-numeric: tabular-nums; }
+.badge.alert { background: var(--amber); color: var(--bg); }
+.chip { margin-inline-start: auto; padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 13px; }
+.chip[aria-pressed="true"] { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); font-weight: 600; }
+.lane-body { flex: 1; min-height: 120px; overflow-y: auto; padding: 8px 10px 14px; display: flex; flex-direction: column; gap: 6px; }
+.group { margin: 10px 2px 2px; display: flex; align-items: baseline; gap: 8px; font: 600 12px/1.3 var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.group span { font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.empty { margin: 14px 4px; color: var(--ink-2); font-size: 14px; }
+
+.card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; padding: 9px 10px 9px 12px; background: var(--surface); border: 1px solid var(--line); border-inline-start: 4px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); text-align: start; }
+.card[draggable="true"] { cursor: grab; }
+.card.dragging { opacity: .45; }
+.card.busy { opacity: .6; pointer-events: none; }
+.card.s-review { border-inline-start-color: var(--amber); }
+.card.s-lead { border-inline-start-color: var(--red); }
+.card.s-wait { border-inline-start-color: var(--blue); }
+.card.s-bad { border-inline-start-color: var(--red); }
+.card .open { all: unset; cursor: pointer; grid-column: 1; min-width: 0; display: block; }
+.card .open::after { content: ""; position: absolute; inset: 0; border-radius: 8px; }
+.card .open:focus-visible::after { outline: 3px solid var(--blue); outline-offset: 2px; }
+.card .who { font-weight: 600; overflow-wrap: anywhere; }
+.card .ref { font: 500 12px/1.4 var(--font-body); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.card .sum { grid-column: 1 / -1; margin: 2px 0 0; color: var(--ink-2); font-size: 13.5px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.card .meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; font-size: 12.5px; color: var(--ink-2); }
+.card .move { position: relative; z-index: 1; grid-column: 2; grid-row: 1; align-self: start; padding: 3px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font-size: 12.5px; font-weight: 500; }
+.card .move:hover { border-color: var(--blue); color: var(--blue); }
+.pill { padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--surface-2); color: var(--ink); }
+.pill.review { background: var(--amber-soft); color: var(--amber); }
+.pill.wait { background: var(--blue-soft); color: var(--blue); }
+.pill.good { background: var(--green-soft); color: var(--green); }
+.pill.bad, .pill.high { background: var(--red-soft); color: var(--red); }
+.meter { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.meter i { display: block; width: 54px; height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.meter i b { display: block; height: 100%; background: var(--green); }
+
+dialog { border: 1px solid var(--line); border-radius: 10px; padding: 0; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); max-width: calc(100vw - 32px); }
+dialog::backdrop { background: rgba(10, 18, 28, .5); }
+#detail { margin: 0 0 0 auto; height: 100%; max-height: 100%; width: min(620px, 100vw); max-width: 100vw; border-radius: 0; border-width: 0 0 0 1px; }
+[dir="rtl"] #detail { margin: 0 auto 0 0; }
+.sheet { display: flex; flex-direction: column; height: 100%; }
+.sheet > header { display: flex; align-items: start; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.sheet > header h2 { margin: 0; font: 600 20px/1.2 var(--font-display); overflow-wrap: anywhere; text-wrap: balance; }
+.sheet > header p { margin: 2px 0 0; color: var(--ink-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+.sheet > header .btn { margin-inline-start: auto; flex: none; }
+.sheet-body { flex: 1; overflow-y: auto; padding: 12px 16px 20px; display: flex; flex-direction: column; gap: 16px; }
+.sheet-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--line); }
+#detail-more { display: flex; flex-direction: column; gap: 16px; }
+section.block h3 { margin: 0 0 6px; font: 600 12px/1.3 var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.kv { display: grid; grid-template-columns: minmax(110px, 34%) minmax(0, 1fr); gap: 4px 12px; margin: 0; }
+.kv dt { color: var(--ink-2); }
+.kv dd { margin: 0; overflow-wrap: anywhere; }
+.quote { margin: 0; padding: 10px 12px; background: var(--surface-2); border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.missing { margin: 0; padding-inline-start: 20px; }
+.missing li { margin: 2px 0; }
+.said { display: block; color: var(--ink-2); font-size: 12.5px; }
+.msg { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.msg + .msg { margin-top: 8px; }
+.msg.out { border-inline-start: 4px solid var(--blue); }
+.msg.in { border-inline-start: 4px solid var(--green); }
+.msg header { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12.5px; color: var(--ink-2); }
+.msg p { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.events { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
+.events time { color: var(--ink-2); font-variant-numeric: tabular-nums; margin-inline-end: 8px; }
+a { color: var(--blue); }
+
+#confirm { width: min(440px, calc(100vw - 32px)); }
+#confirm form { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+#confirm h2 { margin: 0; font: 600 19px/1.2 var(--font-display); }
+#confirm p { margin: 0; }
+#confirm label { display: flex; flex-direction: column; gap: 4px; font-weight: 500; }
+#confirm input { padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+#confirm .row { display: flex; justify-content: flex-end; gap: 8px; }
+#confirm .err { color: var(--red); font-size: 13px; min-height: 1.2em; }
+
+#toasts { position: fixed; inset-inline: 16px; bottom: 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; z-index: 10; }
+.toast { max-width: 560px; padding: 10px 14px; border-radius: 8px; background: var(--ink); color: var(--bg); box-shadow: var(--shadow); pointer-events: auto; }
+.toast.bad { background: var(--red); color: #fff; }
+:root[data-theme="dark"] .toast.bad { color: #1b0a09; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .toast.bad { color: #1b0a09; } }
+
+@media (max-width: 860px) {
+  .tabs { display: flex; }
+  main.board { grid-template-columns: minmax(0, 1fr); }
+  .lane { display: none; }
+  .lane.show { display: flex; }
+  #detail { width: 100vw; border-width: 0; }
+}
+@media (prefers-reduced-motion: no-preference) { .card { transition: border-color .15s, opacity .15s; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 20 15 4l5 6.6L10 24z" fill="#17a25a"/><path d="M27 10 15 26l-5-6.6L20 6z" fill="#d83a34"/></svg>
+    <div><h1>Email enquiry pipeline</h1><small>Sohar Shipping · digital@ mailbox</small></div>
+  </div>
+  <div class="tools">
+    <label class="sr" for="search">Search names, references and messages</label>
+    <input id="search" type="search" placeholder="Search" autocomplete="off">
+    <span class="fresh" id="fresh" aria-live="polite">Loading…</span>
+    <button class="btn" id="refresh" type="button">Refresh</button>
+  </div>
+</header>
+<div class="modes" id="modes"></div>
+<div class="tabs" role="tablist" aria-label="Sections" id="tabs"></div>
+<main class="board" id="board"></main>
+
+<dialog id="detail" aria-labelledby="detail-title"><div class="sheet" id="sheet"></div></dialog>
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <form method="dialog" id="confirm-form">
+    <h2 id="confirm-title">Move enquiry</h2>
+    <p id="confirm-text"></p>
+    <label for="move-name">Your name (recorded with the move)
+      <input id="move-name" name="move-name" type="text" maxlength="60" autocomplete="name" required>
+    </label>
+    <div class="err" id="confirm-err" role="alert"></div>
+    <div class="row">
+      <button class="btn" type="button" id="confirm-cancel">Cancel</button>
+      <button class="btn primary" type="submit" id="confirm-ok">Move</button>
+    </div>
+  </form>
+</dialog>
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+  var SHEET_ID = '12JpWvMrjVQKE-tmddY5QttStSFkTTvkeK8IO4RB8ocw';
+  var MOVE_WORKFLOW = 'ApWF4oItsBqlnFvI';
+  var SHEETS = 'Google Sheets', N8N = 'n8n';
+  var SHEET_URL = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID;
+  var LANES = [
+    { key: 'Career', title: 'Career', hint: 'Job applications. No email is sent to applicants.' },
+    { key: 'Customer Enquiries', title: 'Customer Enquiries', hint: 'Enquiries that are waiting, need a look, or are older.' },
+    { key: 'Genuine Leads', title: 'Genuine Leads', hint: 'High priority. Staff take over from here.' }
+  ];
+  var SERVICE = { sea: 'Sea freight', air: 'Air freight', land: 'Land freight', customs: 'Customs clearance', transit: 'Transit', project: 'Project cargo', warehouse: 'Warehousing', containers: 'Containers', agency: 'Ship agency' };
+  var STATUS = {
+    awaiting_customer: ['Waiting for customer', 'wait'], needs_review: ['Needs review', 'review'], backlog: ['Older enquiry', ''],
+    handled_by_staff: ['Handled by staff', ''], duplicate: ['Duplicate', ''], closed: ['Closed', ''], email_failed: ['Email failed', 'bad'],
+    email_pending: ['Email not sent', 'review'], moved_back: ['Moved back', ''], complete: ['Complete', 'good'], details_missing: ['Details missing', 'review'], job_seeker: ['Job seeker', '']
+  };
+  var state = { mcp: null, enq: null, jobs: null, settings: {}, loadedAt: 0, error: '', lane: 'Customer Enquiries', reviewOnly: false, query: '', busy: {}, open: null, pending: null };
+  var store = { get: function (k) { try { return localStorage.getItem('sstmail.' + k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem('sstmail.' + k, v); } catch (e) {} } };
+  state.reviewOnly = store.get('reviewOnly') === '1';
+  state.lane = store.get('lane') || state.lane;
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, attrs) {
+    var n = document.createElement(tag), i, k;
+    if (attrs) for (k in attrs) {
+      if (attrs[k] === null || attrs[k] === undefined || attrs[k] === false) continue;
+      if (k === 'text') n.textContent = String(attrs[k]);
+      else if (k === 'on') { for (var ev in attrs.on) n.addEventListener(ev, attrs.on[ev]); }
+      else n.setAttribute(k, attrs[k] === true ? '' : String(attrs[k]));
+    }
+    for (i = 2; i < arguments.length; i++) { var c = arguments[i]; if (c === null || c === undefined || c === false) continue; n.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }
+    return n;
+  }
+  function safeLink(url, label) {
+    var u = String(url || '').trim();
+    if (u.indexOf('https://') !== 0) return null;
+    return el('a', { href: u, target: '_blank', rel: 'noopener noreferrer', text: label });
+  }
+  function toast(text, bad) {
+    var t = el('div', { 'class': 'toast' + (bad ? ' bad' : ''), text: text });
+    $('toasts').appendChild(t);
+    setTimeout(function () { t.remove(); }, bad ? 12000 : 6000);
+  }
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function when(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(s || ''));
+    if (!m) return String(s || '');
+    return Number(m[3]) + ' ' + MONTHS[Number(m[2]) - 1] + ' ' + m[1] + ', ' + m[4] + ':' + m[5];
+  }
+  function omanNow() { return new Date(Date.now() + 4 * 3600e3).toISOString().slice(0, 19).replace('T', ' '); }
+
+  /* ---------- reading the sheet ---------- */
+  function valuesOf(result) {
+    var p = result && result.payload;
+    if (typeof p === 'string') { try { p = JSON.parse(p); } catch (e) { p = null; } }
+    if (p && p.content && !p.values) p = p.content;
+    if ((!p || !p.values) && result && result.content) {
+      for (var i = 0; i < result.content.length; i++) {
+        var b = result.content[i];
+        if (b && b.type === 'text') { try { var j = JSON.parse(b.text); if (j && j.values) { p = j; break; } } catch (e) {} }
+      }
+    }
+    return (p && p.values) || [];
+  }
+  function toObjects(values) {
+    if (!values.length) return [];
+    var head = values[0].map(function (h) { return String(h || '').trim(); });
+    return values.slice(1).map(function (row) {
+      var o = {};
+      head.forEach(function (h, i) { if (h) o[h] = row[i] === undefined || row[i] === null ? '' : String(row[i]); });
+      return o;
+    });
+  }
+  function explain(err) {
+    var code = err && err.code;
+    if (code === 'needs_reauth' || code === 'server_not_connected' || code === 'server_not_found') return 'Google Sheets is not connected for your Claude account. Connect it in Claude under Settings, Connectors, then reload this page.';
+    if (code === 'consent_required' || code === 'approval_required' || code === 'not_granted') return 'This page needs your permission to read the enquiry sheet. Allow it when Claude asks, then press Refresh.';
+    if (code === 'blocked_by_policy' || code === 'capability_disabled') return 'Your organisation does not allow this page to use connectors.';
+    if (code === 'response_too_large') return 'The sheet is too large to load here. Open the Google Sheet directly.';
+    if (code === 'rate_limited') return 'Too many requests. The board will try again in a minute.';
+    if (code === 'tool_error') return 'Google Sheets could not return the data. Check that the sheet is shared with your Google account. ' + String((err && err.message) || '').slice(0, 160);
+    return 'The sheet could not be read (' + (code || 'unknown problem') + ').';
+  }
+  function denied(err) { return ['not_granted', 'blocked_by_policy', 'capability_disabled', 'capability_removed', 'user_changed'].indexOf(err && err.code) >= 0; }
+
+  var RANGES = { enq: 'Enquiries!A1:AM5000', jobs: 'Job_Applications!A1:O5000', settings: 'Settings!A1:B60' };
+  function onData(kind, ev) {
+    if (ev.type === 'error') {
+      state.error = explain(ev.error);
+      if (denied(ev.error)) { state.enq = null; state.jobs = null; }
+      render(); return;
+    }
+    var rows = toObjects(valuesOf(ev.result));
+    if (kind === 'settings') { state.settings = {}; rows.forEach(function (r) { if (r.key) state.settings[r.key] = r.value || ''; }); }
+    else state[kind] = rows.filter(function (r) { return r.reference; });
+    state.error = '';
+    state.loadedAt = (ev.result.cache && ev.result.cache.storedAt) || Date.now();
+    render();
+  }
+  function startWatching() {
+    Object.keys(RANGES).forEach(function (kind) {
+      state.mcp.watchTool(SHEETS, 'get_values', { spreadsheetId: SHEET_ID, range: RANGES[kind] }, function (ev) { onData(kind, ev); }, { refetchInterval: 60000 });
+    });
+  }
+  function reload() {
+    if (!state.mcp) return Promise.resolve();
+    var jobs = Object.keys(RANGES).map(function (kind) {
+      return state.mcp.callTool(SHEETS, 'get_values', { spreadsheetId: SHEET_ID, range: RANGES[kind] }, { cache: false })
+        .then(function (res) { onData(kind, { type: 'data', result: res }); }, function (err) { onData(kind, { type: 'error', error: err }); });
+    });
+    return Promise.all(jobs);
+  }
+
+  /* ---------- board ---------- */
+  function laneItems(key) {
+    var q = state.query.trim().toLowerCase();
+    var hit = function (r, fields) { if (!q) return true; return fields.some(function (f) { return String(r[f] || '').toLowerCase().indexOf(q) >= 0; }); };
+    if (key === 'Career') {
+      return (state.jobs || []).filter(function (r) { return hit(r, ['reference', 'name', 'email', 'role', 'role_as_written', 'message']); })
+        .map(function (r) { return { type: 'job', row: r, group: r.role || 'Not stated' }; });
+    }
+    return (state.enq || []).filter(function (r) { return r.stage === key; })
+      .filter(function (r) { return !(key === 'Customer Enquiries' && state.reviewOnly && r.status !== 'needs_review'); })
+      .filter(function (r) { return hit(r, ['reference', 'name', 'email', 'company', 'summary', 'full_message', 'phone']); })
+      .map(function (r) { return { type: 'enq', row: r, group: SERVICE[r.primary_service] || (r.primary_service ? r.primary_service : 'Service not identified') }; });
+  }
+  function count(key) { return key === 'Career' ? (state.jobs || []).length : (state.enq || []).filter(function (r) { return r.stage === key; }).length; }
+  function statusPill(row) {
+    var key = row.status;
+    if (row.stage === 'Genuine Leads' && (key === 'complete' || key === 'details_missing') && row.missing_count !== '') key = Number(row.missing_count) === 0 ? 'complete' : 'details_missing';
+    var s = STATUS[key] || [key || 'No status', ''];
+    return el('span', { 'class': 'pill ' + s[1], text: s[0] });
+  }
+  function card(item) {
+    var r = item.row, isEnq = item.type === 'enq';
+    var movable = isEnq && (r.stage === 'Customer Enquiries' || r.stage === 'Genuine Leads');
+    var cls = 'card';
+    if (isEnq) cls += r.stage === 'Genuine Leads' ? ' s-lead' : r.status === 'needs_review' || r.status === 'email_pending' ? ' s-review' : r.status === 'awaiting_customer' ? ' s-wait' : r.status === 'email_failed' ? ' s-bad' : '';
+    if (state.busy[r.reference]) cls += ' busy';
+    var c = el('article', { 'class': cls, draggable: movable ? 'true' : null, 'data-ref': r.reference });
+    var open = el('button', { 'class': 'open', type: 'button', 'aria-label': 'Open ' + r.reference + ', ' + (r.name || 'no name'), on: { click: function () { openDetail(item); } } },
+      el('div', { 'class': 'who', dir: 'auto', text: r.name || 'No name' }),
+      el('div', { 'class': 'ref', text: r.reference + ' · ' + when(r.received) }));
+    c.appendChild(open);
+    if (movable) {
+      var to = r.stage === 'Genuine Leads' ? 'to_enquiries' : 'to_leads';
+      c.appendChild(el('button', { 'class': 'move', type: 'button', 'aria-label': (to === 'to_leads' ? 'Move ' + r.reference + ' to Genuine Leads' : 'Move ' + r.reference + ' back to Customer Enquiries'), text: to === 'to_leads' ? 'To leads' : 'Move back', on: { click: function () { askMove(r.reference, to); } } }));
+      c.addEventListener('dragstart', function (e) { e.dataTransfer.setData('text/plain', r.reference); e.dataTransfer.effectAllowed = 'move'; c.classList.add('dragging'); state.dragFrom = r.stage; });
+      c.addEventListener('dragend', function () { c.classList.remove('dragging'); state.dragFrom = null; clearDrop(); });
+    }
+    if (isEnq) {
+      if (r.summary) c.appendChild(el('p', { 'class': 'sum', dir: 'auto', text: r.summary }));
+      var meta = el('div', { 'class': 'meta' }, statusPill(r));
+      if (r.stage === 'Genuine Leads') meta.appendChild(el('span', { 'class': 'pill high', text: 'High priority' }));
+      var need = Number(r.required_count || 0), have = Number(r.answered_count || 0), miss = Number(r.missing_count || 0);
+      if (need > 0 && r.primary_service) {
+        var bar = el('b'); bar.style.width = Math.round(100 * Math.min(1, have / need)) + '%';
+        meta.appendChild(el('span', { 'class': 'meter', title: have + ' of ' + need + ' required details given' }, el('i', null, bar), miss === 0 ? 'All details given' : miss + ' missing'));
+      }
+      c.appendChild(meta);
+    } else {
+      if (r.role_as_written) c.appendChild(el('p', { 'class': 'sum', dir: 'auto', text: r.role_as_written }));
+      var m2 = el('div', { 'class': 'meta' });
+      if (r.cv_file_name) m2.appendChild(el('span', { text: 'CV: ' + r.cv_file_name }));
+      if (/contact form/i.test(r.status || '')) m2.appendChild(el('span', { 'class': 'pill', text: 'Sent through the contact form' }));
+      c.appendChild(m2);
+    }
+    return c;
+  }
+  function clearDrop() { Array.prototype.forEach.call(document.querySelectorAll('.lane.drop-ok'), function (n) { n.classList.remove('drop-ok'); }); }
+  function render() {
+    var board = $('board'); board.textContent = '';
+    var tabs = $('tabs'); tabs.textContent = '';
+    var loaded = state.enq !== null || state.jobs !== null;
+    LANES.forEach(function (lane) {
+      var items = laneItems(lane.key), total = count(lane.key);
+      var review = lane.key === 'Customer Enquiries' ? (state.enq || []).filter(function (r) { return r.stage === lane.key && r.status === 'needs_review'; }).length : 0;
+      tabs.appendChild(el('button', { type: 'button', role: 'tab', 'aria-selected': state.lane === lane.key ? 'true' : 'false', text: lane.title + ' (' + total + ')', on: { click: function () { state.lane = lane.key; store.set('lane', lane.key); render(); } } }));
+      var head = el('header', null, el('h2', { text: lane.title }), el('span', { 'class': 'badge', 'aria-label': total + ' in ' + lane.title, text: String(total) }));
+      if (lane.key === 'Customer Enquiries') {
+        if (review) head.appendChild(el('span', { 'class': 'badge alert', 'aria-label': review + ' need review', title: 'Need review', text: String(review) }));
+        head.appendChild(el('button', { 'class': 'chip', type: 'button', 'aria-pressed': state.reviewOnly ? 'true' : 'false', text: 'Needs review only', on: { click: function () { state.reviewOnly = !state.reviewOnly; store.set('reviewOnly', state.reviewOnly ? '1' : '0'); render(); } } }));
+      }
+      var body = el('div', { 'class': 'lane-body' });
+      if (!loaded) body.appendChild(el('p', { 'class': 'empty', text: state.error ? 'Nothing to show yet.' : 'Loading from the sheet…' }));
+      else if (!items.length) body.appendChild(el('p', { 'class': 'empty', text: state.query || (state.reviewOnly && lane.key === 'Customer Enquiries') ? 'Nothing matches the filter.' : 'Nothing here. ' + lane.hint }));
+      else {
+        var groups = {}, order = [];
+        items.forEach(function (it) { if (!groups[it.group]) { groups[it.group] = []; order.push(it.group); } groups[it.group].push(it); });
+        order.sort(function (a, b) { return groups[b].length - groups[a].length || a.localeCompare(b); });
+        order.forEach(function (g) {
+          body.appendChild(el('h3', { 'class': 'group' }, g, el('span', { text: String(groups[g].length) })));
+          groups[g].sort(function (a, b) { return String(b.row.received).localeCompare(String(a.row.received)); }).forEach(function (it) { body.appendChild(card(it)); });
+        });
+      }
+      var sec = el('section', { 'class': 'lane' + (state.lane === lane.key ? ' show' : ''), 'aria-label': lane.title, 'data-lane': lane.key }, head, body);
+      if (lane.key !== 'Career') {
+        sec.addEventListener('dragover', function (e) { if (state.dragFrom && state.dragFrom !== lane.key) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; sec.classList.add('drop-ok'); } });
+        sec.addEventListener('dragleave', function (e) { if (!sec.contains(e.relatedTarget)) sec.classList.remove('drop-ok'); });
+        sec.addEventListener('drop', function (e) {
+          e.preventDefault(); clearDrop();
+          var ref = e.dataTransfer.getData('text/plain');
+          if (/^SST-E-\d{5}$/.test(ref) && state.dragFrom && state.dragFrom !== lane.key) askMove(ref, lane.key === 'Genuine Leads' ? 'to_leads' : 'to_enquiries');
+        });
+      }
+      board.appendChild(sec);
+    });
+    var modes = $('modes'); modes.textContent = '';
+    if (state.error) modes.appendChild(el('div', { 'class': 'note bad', role: 'alert', text: state.error }));
+    var S = state.settings, T = function (v) { return String(v || '').toUpperCase() === 'TRUE'; };
+    if (S.test_mode !== undefined) {
+      if (T(S.test_mode)) modes.appendChild(el('div', { 'class': 'note warn', text: 'Test mode. No email goes to a customer.' }));
+      else if (!T(S.sending_enabled)) modes.appendChild(el('div', { 'class': 'note warn', text: 'Automatic emails are switched off.' }));
+      else modes.appendChild(el('div', { 'class': 'note good', text: 'Live. Automatic emails are on' + (S.go_live_time ? ' since ' + when(S.go_live_time) : '') + '.' }));
+    }
+    $('fresh').textContent = state.loadedAt ? 'Updated ' + new Date(state.loadedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Muscat' }) + ' Oman time' : (state.error ? 'Not loaded' : 'Loading…');
+  }
+
+  /* ---------- detail ---------- */
+  function block(title) {
+    var s = el('section', { 'class': 'block' }, el('h3', { text: title }));
+    for (var i = 1; i < arguments.length; i++) if (arguments[i]) s.appendChild(arguments[i]);
+    return s;
+  }
+  function kv(pairs) {
+    var dl = el('dl', { 'class': 'kv' });
+    pairs.forEach(function (p) {
+      if (p[1] === '' || p[1] === null || p[1] === undefined) return;
+      dl.appendChild(el('dt', { text: p[0] }));
+      dl.appendChild(typeof p[1] === 'string' ? el('dd', { dir: 'auto', text: p[1] }) : el('dd', null, p[1]));
+    });
+    return dl;
+  }
+  function openDetail(item) {
+    state.open = item;
+    var r = item.row, sheet = $('sheet'); sheet.textContent = '';
+    var close = el('button', { 'class': 'btn', type: 'button', text: 'Close', on: { click: function () { $('detail').close(); } } });
+    sheet.appendChild(el('header', null, el('div', null, el('h2', { id: 'detail-title', dir: 'auto', text: r.name || 'No name' }), el('p', { text: r.reference + ' · received ' + when(r.received) })), close));
+    var body = el('div', { 'class': 'sheet-body' }); sheet.appendChild(body);
+    var links = el('span', null), l1 = safeLink(r.outlook_link, 'Open in Outlook'), l2 = safeLink(r.view_details_link, 'Open on the website');
+    if (l1) links.appendChild(l1); if (l1 && l2) links.appendChild(document.createTextNode(' · ')); if (l2) links.appendChild(l2);
+    if (item.type === 'job') {
+      body.appendChild(block('Applicant', kv([['Email', r.email], ['Phone', r.phone], ['Role', r.role], ['In their words', r.role_as_written], ['CV file', r.cv_file_name], ['Links', l1 || l2 ? links : '']])));
+      if (r.message) body.appendChild(block('Message', el('p', { 'class': 'quote', dir: 'auto', text: r.message })));
+      body.appendChild(el('p', { 'class': 'empty', text: 'The CV stays on the website and in the original email. It is not stored anywhere else.' }));
+    } else {
+      var st = STATUS[r.status] || [r.status, ''];
+      var services = String(r.all_services || '').split(',').map(function (x) { x = x.trim(); return SERVICE[x] || x; }).filter(Boolean).join(', ');
+      body.appendChild(block('Customer', kv([['Email', r.email], ['Phone', r.phone], ['Company', r.company], ['Position', r.position], ['Contact by', r.contact_by], ['Links', l1 || l2 ? links : '']])));
+      body.appendChild(block('Enquiry', kv([['Status', st[0]], ['Note', r.review_reason], ['Services', services], ['Chosen on the website', r.website_service], ['Summary', r.summary], ['Came from page', r.source_page], ['Attachments', r.attachments], ['Promoted', r.promoted_at ? when(r.promoted_at) + (r.promoted_by ? ' by ' + r.promoted_by : '') : '']])));
+      if (r.full_message) body.appendChild(block('Message as written', el('p', { 'class': 'quote', dir: 'auto', text: r.full_message })));
+      var more = el('div', { id: 'detail-more' }, el('p', { 'class': 'empty', text: 'Loading the details…' }));
+      body.appendChild(more);
+      loadMore(r.reference, more);
+      if (r.stage === 'Customer Enquiries' || r.stage === 'Genuine Leads') {
+        var to = r.stage === 'Genuine Leads' ? 'to_enquiries' : 'to_leads';
+        sheet.appendChild(el('div', { 'class': 'sheet-actions' }, el('button', { 'class': 'btn primary', type: 'button', text: to === 'to_leads' ? 'Move to Genuine Leads' : 'Move back to Customer Enquiries', on: { click: function () { askMove(r.reference, to); } } })));
+      }
+    }
+    if (!$('detail').open) $('detail').showModal();
+  }
+  function tab(name, range) {
+    return state.mcp.callTool(SHEETS, 'get_values', { spreadsheetId: SHEET_ID, range: range }, { cache: { staleTime: 30000 } }).then(function (res) { return toObjects(valuesOf(res)); });
+  }
+  function loadMore(ref, host) {
+    if (!state.mcp) { host.textContent = ''; return; }
+    Promise.all([tab('f', 'Enquiry_Fields!A1:L30000'), tab('m', 'Messages!A1:L8000'), tab('e', 'Events!A1:H30000')]).then(function (all) {
+      if (!state.open || state.open.row.reference !== ref) return;
+      host.textContent = '';
+      var latest = {}, order = [];
+      all[0].filter(function (f) { return f.reference === ref; }).forEach(function (f) { if (!latest[f.field_id]) order.push(f.field_id); latest[f.field_id] = f; });
+      var given = [], missing = [], optional = [];
+      order.forEach(function (id) {
+        var f = latest[id];
+        if (f.status === 'missing') { if (f.required === 'R' && f.applies === 'yes') missing.push(f); else if (f.applies === 'yes' && f.required !== 'D') optional.push(f); return; }
+        given.push(f);
+      });
+      if (missing.length) {
+        var ul = el('ul', { 'class': 'missing' });
+        missing.forEach(function (f) { ul.appendChild(el('li', { text: f.label })); });
+        host.appendChild(block('Still missing (' + missing.length + ')', ul));
+      } else if (order.length) host.appendChild(block('Still missing', el('p', { 'class': 'empty', text: 'Nothing required is missing.' })));
+      if (given.length) {
+        var dl = el('dl', { 'class': 'kv' });
+        given.forEach(function (f) {
+          dl.appendChild(el('dt', { text: f.label }));
+          var dd = el('dd', { dir: 'auto' }, (f.status === 'not_sure' ? 'Not sure' : f.value) + (f.unit ? ' ' + f.unit : ''));
+          if (f.exact_words && f.exact_words !== f.value) dd.appendChild(el('span', { 'class': 'said', dir: 'auto', text: '“' + f.exact_words + '”' }));
+          dl.appendChild(dd);
+        });
+        host.appendChild(block('Details given (' + given.length + ')', dl));
+      }
+      if (optional.length) host.appendChild(block('Optional, not given', el('p', { 'class': 'empty', text: optional.map(function (f) { return f.label; }).join(', ') })));
+      var msgs = all[1].filter(function (m) { return m.reference === ref; }).sort(function (a, b) { return String(a.time).localeCompare(String(b.time)); });
+      if (msgs.length) {
+        var box = el('div');
+        msgs.forEach(function (m) {
+          box.appendChild(el('article', { 'class': 'msg ' + (m.direction === 'out' ? 'out' : 'in') },
+            el('header', null, el('strong', { text: m.direction === 'out' ? 'Sent by us' : 'Received' }), el('span', { text: when(m.time) }), el('span', { text: m.kind || '' }), el('span', { dir: 'auto', text: m.subject || '' })),
+            el('p', { dir: 'auto', text: m.full_text || '' })));
+        });
+        host.appendChild(block('Emails', box));
+      }
+      var evs = all[2].filter(function (e) { return e.reference === ref && String(e.action || '').indexOf('outlook_') !== 0; });
+      if (evs.length) {
+        var ol = el('ol', { 'class': 'events' });
+        evs.forEach(function (e) { ol.appendChild(el('li', null, el('time', { text: when(e.time) }), String(e.action || '').replace(/_/g, ' ') + (e.result ? ': ' + e.result : '') + (e.by_whom && e.by_whom !== 'system' ? ' (' + e.by_whom + ')' : ''))); });
+        host.appendChild(block('History', ol));
+      }
+    }, function (err) {
+      host.textContent = '';
+      var p = el('p', { 'class': 'empty', text: explain(err) + ' ' });
+      p.appendChild(safeLink(SHEET_URL, 'Open the Google Sheet'));
+      host.appendChild(p);
+    });
+  }
+
+  /* ---------- moving ---------- */
+  function askMove(ref, direction) {
+    if (!state.mcp) { toast('Moves are not available in this view.', true); return; }
+    var row = (state.enq || []).filter(function (r) { return r.reference === ref; })[0];
+    if (!row) return;
+    state.pending = { ref: ref, direction: direction };
+    $('confirm-title').textContent = direction === 'to_leads' ? 'Move to Genuine Leads' : 'Move back to Customer Enquiries';
+    $('confirm-text').textContent = direction === 'to_leads'
+      ? ref + ' (' + (row.name || 'no name') + ') will be moved to the Genuine Leads folder in Outlook and marked High priority. No email is sent.'
+      : ref + ' (' + (row.name || 'no name') + ') will be moved back to the Customer Enquiries folder in Outlook and the High priority marks removed. No email is sent.';
+    $('confirm-err').textContent = '';
+    $('move-name').value = store.get('name') || '';
+    $('confirm').showModal();
+    $('move-name').focus();
+  }
+  $('confirm-cancel').addEventListener('click', function () { state.pending = null; $('confirm').close(); });
+  $('confirm-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = $('move-name').value.trim();
+    if (name.length < 2 || !/^[A-Za-z0-9 .'@_\u0600-\u06FF-]+$/.test(name)) { $('confirm-err').textContent = 'Enter your name using letters and spaces only.'; return; }
+    store.set('name', name);
+    var p = state.pending; state.pending = null; $('confirm').close();
+    if (p) doMove(p.ref, p.direction, name);
+  });
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function queueCommand(ref, direction, user) {
+    var id = 'cmd-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+    return state.mcp.callTool(SHEETS, 'append_values', { spreadsheetId: SHEET_ID, range: 'Commands!A1', values: [[id, omanNow(), ref, direction, user, 'new', '', '']] });
+  }
+  function doMove(ref, direction, user) {
+    var target = direction === 'to_leads' ? 'Genuine Leads' : 'Customer Enquiries';
+    state.busy[ref] = true; render();
+    if ($('detail').open) $('detail').close();
+    var done = function () { delete state.busy[ref]; render(); };
+    state.mcp.callTool(N8N, 'execute_workflow', { workflowId: MOVE_WORKFLOW, executionMode: 'manual', triggerNodeName: 'Move request', inputs: { chatInput: JSON.stringify({ reference: ref, direction: direction, user: user }) } })
+      .then(function () {
+        var tries = 0;
+        var check = function () {
+          tries++;
+          return wait(5000).then(reload).then(function () {
+            var row = (state.enq || []).filter(function (r) { return r.reference === ref; })[0];
+            if (row && row.stage === target) {
+              var where = row.folder === target ? ' The email is in the ' + target + ' folder.' : ' The sheet is updated; the Outlook move is being confirmed.';
+              toast(ref + ' is now in ' + target + '.' + where); return;
+            }
+            if (tries < 7) return check();
+            toast(ref + ' has not changed yet. The move may still be running, or it was refused. Open the card and check its history.', true);
+          });
+        };
+        return check();
+      }, function (err) {
+        var code = err && err.code;
+        if (['server_not_connected', 'server_not_found', 'needs_reauth', 'not_granted', 'not_in_manifest', 'tool_error', 'server_unavailable', 'upstream_error', 'blocked_by_policy'].indexOf(code) >= 0) {
+          return queueCommand(ref, direction, user).then(function () {
+            toast('The n8n connection is not available for you, so the move for ' + ref + ' was queued in the sheet. It is carried out at the next hourly check during office hours.');
+          }, function (e2) { toast('The move could not be started or queued. ' + explain(e2), true); });
+        }
+        toast('The move was not started (' + (code || 'unknown problem') + '). Nothing was changed.', true);
+      })
+      .then(done, done);
+  }
+
+  /* ---------- start ---------- */
+  $('search').value = '';
+  $('search').addEventListener('input', function () { state.query = this.value; render(); });
+  $('refresh').addEventListener('click', function () { var b = this; b.disabled = true; reload().then(function () { b.disabled = false; }, function () { b.disabled = false; }); });
+  $('detail').addEventListener('close', function () { state.open = null; });
+  $('detail').addEventListener('click', function (e) { if (e.target === this) this.close(); });
+  render();
+  var use = window.claude && window.claude.use ? window.claude.use('mcp') : Promise.resolve(null);
+  Promise.resolve(use).then(function (mcp) {
+    if (!mcp) { state.error = 'This page cannot reach your Claude connectors in this view. Open it in Claude with Google Sheets connected. No sample data is shown.'; render(); return; }
+    state.mcp = mcp; startWatching();
+  }, function () { state.error = 'The connection to Claude could not be started. Reload the page.'; render(); });
+})();
+</script>
+</body>
+</html>
