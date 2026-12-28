@@ -15,8 +15,14 @@ Sorting-only mode in short:
 - Job applications are recorded and filed under Career.
 - Enquiries that arrive in this mode are never emailed automatically later, because nobody whose enquiry
   arrived before `go_live_time` is emailed.
-- The 20 enquiries and 20 job applications recorded before sorting was switched on are still in the
-  Inbox. Set `file_backlog_batch` to file them in small batches.
+- **Last 30 days filed (28 December 2026).** At the owner's request every website email of the last 30
+  days (about 336) was read, recorded and filed into Career or Customer Enquiries, with no email sent to
+  anyone. The 40 recorded earlier were filed with `file_backlog_batch`; the rest went through
+  `SST MAIL 10 – Bulk filing (temporary)` (`a3tbq0AMXz8mjNY5`), which runs 13 emails every 6 minutes on
+  28 December only and is unpublished once the work is done.
+- **Five-minute limit.** n8n stops any run at five minutes on this plan. One early bulk batch of 28 was
+  cut off that way; the 8 emails it had not started were released in the Ledger (rows marked
+  `released`) and picked up again by a later batch. Keep any batch to about 15 emails.
 - First run (execution 3789/3790): one real enquiry filed in Customer Enquiries as "Needs review" and one
   real job application filed under Career. The Outlook trigger itself is active but had not yet fired at
   the time of writing; the hourly check picks up anything it misses.
