@@ -222,6 +222,7 @@ table.data .num { text-align: end; font-variant-numeric: tabular-nums; }
 .chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .chipbtn { border: 1px solid var(--line); background: var(--panel); border-radius: 99px; padding: 5px 12px; font-size: 13px; font-weight: 600; color: var(--ink-2); display: inline-flex; gap: 6px; align-items: center; }
 .chipbtn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--panel); }
+.chiplabel { font-size: 13px; font-weight: 600; color: var(--ink-2); margin-inline-end: 2px; }
 .chipbtn b { font-weight: 600; opacity: .75; font-variant-numeric: tabular-nums; }
 .group > h3 { display: flex; align-items: center; gap: 8px; font: 700 14px/1.2 var(--font-display); padding: 6px 4px 8px; }
 .group > h3 span { font: 600 12px/1 var(--font-body); padding: 3px 8px; border-radius: 99px; background: var(--panel-2); color: var(--ink-2); }
@@ -564,7 +565,7 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
   function serviceName(r) { return SERVICE[r.primary_service] || (r.primary_service ? r.primary_service : 'Service not identified'); }
   function roleName(r) { return r.role || 'Not stated'; }
   function needsAttention(r) { return r.status === 'needs_review' || r.status === 'email_pending' || r.status === 'email_failed'; }
-  function go(view, filter) { state.view = view; store.set('view', view); if (filter !== undefined) state.filter[view] = filter; state.query = ''; $('search').value = ''; render(); window.scrollTo(0, 0); }
+  function go(view, filter) { state.view = view; store.set('view', view); if (filter !== undefined) { state.filter[view] = filter; if (view === 'Career') state.filter.careerRole = null; } state.query = ''; $('search').value = ''; render(); window.scrollTo(0, 0); }
   function matches(r, fields) { var q = state.query.trim().toLowerCase(); if (!q) return true; return fields.some(function (f) { return String(r[f] || '').toLowerCase().indexOf(q) >= 0; }); }
   var ENQ_FIELDS = ['reference', 'name', 'email', 'company', 'summary', 'full_message', 'phone'], JOB_FIELDS = ['reference', 'name', 'email', 'role', 'role_as_written', 'message'];
 
@@ -841,8 +842,19 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
     fs.forEach(function (f) { chips.appendChild(el('button', { 'class': 'chipbtn', type: 'button', 'aria-pressed': cur === f ? 'true' : 'false', on: { click: function () { state.filter[key] = f[0]; render(); } } }, f[1], el('b', { text: String(all.filter(f[2]).length) }))); });
     v.appendChild(chips);
 
-    var shown = all.filter(cur[2]).filter(function (r) { return matches(r, isJob ? JOB_FIELDS : ENQ_FIELDS); });
-    if (!shown.length) { v.appendChild(blank(state.query || cur !== fs[0] ? 'Nothing matches the filter.' : 'Nothing here yet.')); return; }
+    var role = null;
+    if (isJob) {
+      var base = all.filter(cur[2]), roles = tally(all, roleName);
+      if (roles.some(function (g) { return g.name === state.filter.careerRole; })) role = state.filter.careerRole;
+      var rc = el('div', { 'class': 'chips', role: 'group', 'aria-label': 'Job role' }, el('span', { 'class': 'chiplabel', text: 'Job role' }));
+      rc.appendChild(el('button', { 'class': 'chipbtn', type: 'button', 'aria-pressed': role === null ? 'true' : 'false', on: { click: function () { state.filter.careerRole = null; render(); } } }, 'All roles', el('b', { text: String(base.length) })));
+      roles.forEach(function (g) {
+        rc.appendChild(el('button', { 'class': 'chipbtn', type: 'button', 'aria-pressed': role === g.name ? 'true' : 'false', on: { click: function () { state.filter.careerRole = g.name; render(); } } }, el('bdi', { text: g.name }), el('b', { text: String(base.filter(function (r) { return roleName(r) === g.name; }).length) })));
+      });
+      v.appendChild(rc);
+    }
+    var shown = all.filter(cur[2]).filter(function (r) { return !role || roleName(r) === role; }).filter(function (r) { return matches(r, isJob ? JOB_FIELDS : ENQ_FIELDS); });
+    if (!shown.length) { v.appendChild(blank(state.query || cur !== fs[0] || role ? 'Nothing matches the filter.' : 'Nothing here yet.')); return; }
     tally(shown, isJob ? roleName : serviceName).forEach(function (g) {
       var box = el('div', { 'class': 'rows' });
       g.rows.sort(function (a, b) { return String(b.received).localeCompare(String(a.received)); }).forEach(function (r) { box.appendChild(row({ type: isJob ? 'job' : 'enq', row: r })); });
