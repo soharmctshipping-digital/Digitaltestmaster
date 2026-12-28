@@ -469,14 +469,14 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
   };
   var CATS = {
     'Career': { key: 'Career', cls: 'c-career', color: 'var(--s-career)', icon: 'briefcase', hint: 'Job applications. They are recorded and filed; no email is sent to applicants.' },
-    'Customer Enquiries': { key: 'Customer Enquiries', cls: 'c-enq', color: 'var(--s-enq)', icon: 'mail', hint: 'Enquiries that are waiting for the customer, need a look, or are older.' },
+    'Customer Enquiries': { key: 'Customer Enquiries', cls: 'c-enq', color: 'var(--s-enq)', icon: 'mail', hint: 'Enquiries that are waiting for the customer, need a look, or were filed without an automatic email.' },
     'Genuine Leads': { key: 'Genuine Leads', cls: 'c-lead', color: 'var(--s-lead)', icon: 'star', hint: 'High priority in Outlook. Staff take over from here.' }
   };
   var VIEWS = [{ key: 'overview', title: 'Overview', icon: 'home' }, { key: 'Career', title: 'Career', icon: 'briefcase' }, { key: 'Customer Enquiries', title: 'Customer Enquiries', icon: 'mail' }, { key: 'Genuine Leads', title: 'Genuine Leads', icon: 'star' }, { key: 'Team', title: 'Team', icon: 'users' }];
   var TEAM_DEFAULT = ['Aabel', 'Ginu', 'Ron', 'Russel', 'Jelson', 'Ali', 'Saraj', 'Rubab', 'Basma'], NAME_OK = /^[A-Za-z0-9 .'@_\u0600-\u06FF-]+$/;
   var SERVICE = { sea: 'Sea freight', air: 'Air freight', land: 'Land freight', customs: 'Customs clearance', transit: 'Transit', project: 'Project cargo', warehouse: 'Warehousing', containers: 'Containers', agency: 'Ship agency' };
   var STATUS = {
-    awaiting_customer: ['Waiting for customer', 'wait', 'clock'], needs_review: ['Needs review', 'review', 'alert'], backlog: ['Older enquiry', '', ''],
+    awaiting_customer: ['Waiting for customer', 'wait', 'clock'], needs_review: ['Needs review', 'review', 'alert'], backlog: ['No email sent', '', ''],
     handled_by_staff: ['Handled by staff', '', ''], duplicate: ['Duplicate', '', ''], closed: ['Closed', '', ''], email_failed: ['Email failed', 'bad', 'x'],
     email_pending: ['Email not sent', 'review', 'alert'], moved_back: ['Moved back', '', ''], complete: ['Details complete', 'good', 'check'], details_missing: ['Details missing', 'review', 'alert'], job_seeker: ['Job seeker', '', '']
   };

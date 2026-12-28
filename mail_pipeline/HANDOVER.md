@@ -1,7 +1,26 @@
 # Sohar Shipping email enquiry pipeline: hand-over
 
-State on 28 December 2026: built and tested in test mode. **Not live.** No email has gone to a customer,
-and no real email has been moved. Go-live happens only when the owner writes "GO LIVE".
+State on 28 December 2026, 14:00 Oman time: **sorting only is on.** New website emails are read, filed
+into Career or Customer Enquiries in Outlook and recorded in the sheet. **No email goes to a customer**:
+`sending_enabled` is FALSE and `go_live_time` is blank. Full go-live (automatic customer emails) happens
+only when the owner writes "GO LIVE".
+
+Sorting-only mode in short:
+
+- SST MAIL 1, 2, 3, 4, 5, 7 and 8 are published (6 already was). `intake_enabled` is TRUE, `test_mode`
+  is FALSE.
+- A new enquiry is filed in Customer Enquiries with the status "No email sent" (or "Needs review"). No
+  email or draft is written. Nothing is promoted to Genuine Leads automatically in this mode; staff
+  promote from the dashboard.
+- Job applications are recorded and filed under Career.
+- Enquiries that arrive in this mode are never emailed automatically later, because nobody whose enquiry
+  arrived before `go_live_time` is emailed.
+- The 20 enquiries and 20 job applications recorded before sorting was switched on are still in the
+  Inbox. Set `file_backlog_batch` to file them in small batches.
+- First run (execution 3789/3790): one real enquiry filed in Customer Enquiries as "Needs review" and one
+  real job application filed under Career. The Outlook trigger itself is active but had not yet fired at
+  the time of writing; the hourly check picks up anything it misses.
+- To switch sorting off again: set `intake_enabled` to FALSE.
 
 ## Links
 
@@ -81,15 +100,19 @@ Sheet → `Settings` tab → `role_list` (roles separated by semicolons) and `se
 ## Go-live steps (done by Claude when "GO LIVE" is written)
 
 1. Record `go_live_time` (Oman time). Nobody whose enquiry arrived before it is ever emailed.
-2. Set `test_mode` FALSE, `sending_enabled` TRUE, `intake_enabled` TRUE.
-3. Publish SST MAIL 1, 2, 3, 4, 5, 7 and 8 (6 is already published).
+2. Set `sending_enabled` TRUE (`test_mode` is already FALSE and `intake_enabled` already TRUE).
+3. The workflows are already published (done for sorting only on 28 December 2026).
 4. Watch the first live enquiry end to end and report.
 5. Backlog: file older emails in small batches with `file_backlog_batch`; they stay in Customer
    Enquiries marked `backlog`, with no email.
 
 ## Known limits
 
-- The Outlook trigger of SST MAIL 1 cannot be run before the workflow is published, so it is untested.
+- Hourly check: when there is nothing to file, the "File and mark in Outlook" step sends an empty request
+  and Microsoft answers 400. It is ignored and harmless. Microsoft also sometimes throttles one or two of
+  the folder look-ups (429); those enquiries are simply compared again at the next hourly check.
+- The Outlook trigger of SST MAIL 1 is active but had not fired when sorting was switched on (no new
+  email had arrived yet).
   The hourly check (SST MAIL 5) picks up anything the trigger misses, using a path that is tested.
 - The dashboard's layout was checked, and the move workflow was tested directly in both directions, but
   the page's own calls to Google Sheets and n8n can only run in the owner's browser. Open it once and
@@ -142,6 +165,8 @@ Sohar Shipping Team
   check fails, nothing is sent and the enquiry is marked for review.
 - Moves on the dashboard always open a confirmation pop-up first (from the button, from the detail
   panel, or after dragging an item onto a menu entry). Nothing changes until you confirm.
+- **Search.** The search box works from any page and looks through every category at once: name, email
+  address (whole or part), company, reference, phone and the message text.
 - **Assigning leads.** Open a genuine lead and press **Assign to**, pick a name and confirm. The **Team**
   page in the left-hand menu shows every team member and the leads assigned to them, with unassigned
   leads at the bottom. To change the list of names, edit `team_members` in the `Settings` tab. Each

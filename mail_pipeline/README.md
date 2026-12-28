@@ -54,7 +54,7 @@ All workflows are in the n8n personal project, named with the prefix `SST MAIL`.
 | Workflow | ID | State |
 |---|---|---|
 | SST MAIL 0 – Setup and probes | `od3djpewE2cDfGTk` | ran once. Do not run again (it would append Service_Fields twice). |
-| SST MAIL 1 – Intake | `wUlou8jX43n4Fkgl` | built and tested through the test bench (enquiries, job applications, replies, moves). Not published; the Outlook trigger itself has not fired yet. |
+| SST MAIL 1 – Intake | `wUlou8jX43n4Fkgl` | built and tested through the test bench (enquiries, job applications, replies, moves). Published on 28 December 2026 for sorting only (no customer emails). |
 | SST MAIL 2 – Enquiry | `fGwT37jeSeXW2OmV` | built and tested: reading, deciding, test drafts, moves and marks. Sending a draft (`/send`) is not yet tested. |
 | SST MAIL 3 – Customer reply | `HbaEDUEm7KqiA6L3` | built and tested with self-sent replies (person, automatic reply). |
 | SST MAIL 4 – Move lead | `ApWF4oItsBqlnFvI` | built and tested both directions. Private chat trigger `Move request`; input `{"reference":"SST-E-00021","direction":"to_leads"\|"to_enquiries","user":"Name"}`. Updates the sheet first, then Outlook. |
