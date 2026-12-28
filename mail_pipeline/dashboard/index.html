@@ -266,7 +266,17 @@ dialog::backdrop { background: rgba(10, 22, 15, .45); -webkit-backdrop-filter: b
 .sheet-body { flex: 1; overflow-y: auto; padding: 18px 22px; display: flex; flex-direction: column; gap: 16px; }
 #detail-more { display: flex; flex-direction: column; gap: 16px; }
 .sheet-actions { padding: 14px 22px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 10px; }
-.block h3 { font: 700 13px/1.2 var(--font-display); color: var(--ink-2); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 8px; }
+.block { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+.block > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; cursor: pointer; border-radius: 16px; }
+.block > summary::-webkit-details-marker { display: none; }
+.block > summary:hover { background: var(--panel-2); }
+.block > summary .ic { color: var(--ink-2); transition: transform .15s; }
+.block[open] > summary .ic { transform: rotate(180deg); }
+.block h3 { font: 700 13px/1.2 var(--font-display); color: var(--ink-2); letter-spacing: .04em; text-transform: uppercase; }
+.block-body { padding: 2px 14px 14px; }
+.thread { max-height: 380px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: 14px; padding: 10px; background: var(--panel-2); }
+.thread .msg.in { background: var(--panel); }
+.thread .msg:last-child { margin-bottom: 0; }
 .kv { display: grid; grid-template-columns: minmax(110px, max-content) minmax(0, 1fr); gap: 6px 14px; margin: 0; font-size: 14.5px; }
 .kv dt { color: var(--ink-2); } .kv dd { margin: 0; overflow-wrap: anywhere; }
 .said { display: block; color: var(--ink-2); font-size: 13px; }
@@ -433,6 +443,7 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
     doc: '<path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.500v2.500M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300 7 7M17 17l1.700 1.700M18.700 5.300 17 7M7 17l-1.700 1.700"/>',
     moon: '<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>',
+    chev: '<path d="m6 9 6 6 6-6"/>',
     eye: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>'
   };
   var CATS = {
@@ -941,10 +952,11 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
   window.addEventListener('scroll', hideTip, true);
 
   /* ---------- detail ---------- */
-  function block(title) {
-    var s = el('section', { 'class': 'block' }, el('h3', { text: title }));
-    for (var i = 1; i < arguments.length; i++) if (arguments[i]) s.appendChild(arguments[i]);
-    return s;
+  /* A section of the detail panel. Click its heading to hide or show it. */
+  function block(title, open) {
+    var body = el('div', { 'class': 'block-body' });
+    for (var i = 2; i < arguments.length; i++) if (arguments[i]) body.appendChild(arguments[i]);
+    return el('details', { 'class': 'block', open: open ? true : null }, el('summary', null, el('h3', { text: title }), icon('chev')), body);
   }
   function kv(pairs) {
     var dl = el('dl', { 'class': 'kv' });
@@ -965,15 +977,15 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
     var links = el('span', null), l1 = safeLink(r.outlook_link, 'Open in Outlook'), l2 = safeLink(r.view_details_link, 'Open on the website');
     if (l1) links.appendChild(l1); if (l1 && l2) links.appendChild(document.createTextNode(' · ')); if (l2) links.appendChild(l2);
     if (item.type === 'job') {
-      body.appendChild(block('Applicant', kv([['Email', r.email], ['Phone', r.phone], ['Role', r.role], ['In their words', r.role_as_written], ['CV file', r.cv_file_name], ['Links', l1 || l2 ? links : '']])));
-      if (r.message) body.appendChild(block('Message', el('p', { 'class': 'quote', dir: 'auto', text: r.message })));
+      body.appendChild(block('Applicant', true, kv([['Email', r.email], ['Phone', r.phone], ['Role', r.role], ['In their words', r.role_as_written], ['CV file', r.cv_file_name], ['Links', l1 || l2 ? links : '']])));
+      if (r.message) body.appendChild(block('Message', false, el('p', { 'class': 'quote', dir: 'auto', text: r.message })));
       body.appendChild(el('p', { 'class': 'empty', text: 'The CV stays on the website and in the original email. It is not stored anywhere else.' }));
     } else {
       var st = STATUS[statusKey(r)] || [r.status, ''];
       var services = String(r.all_services || '').split(',').map(function (x) { x = x.trim(); return SERVICE[x] || x; }).filter(Boolean).join(', ');
-      body.appendChild(block('Customer', kv([['Email', r.email], ['Phone', r.phone], ['Company', r.company], ['Position', r.position], ['Contact by', r.contact_by], ['Links', l1 || l2 ? links : '']])));
-      body.appendChild(block('Enquiry', kv([['Status', st[0]], ['Note', r.review_reason], ['Services', services], ['Chosen on the website', r.website_service], ['Summary', r.summary], ['Came from page', r.source_page], ['Attachments', r.attachments], ['Promoted', r.promoted_at ? when(r.promoted_at) + (r.promoted_by ? ' by ' + r.promoted_by : '') : '']])));
-      if (r.full_message) body.appendChild(block('Message as written', el('p', { 'class': 'quote', dir: 'auto', text: r.full_message })));
+      body.appendChild(block('Customer', true, kv([['Email', r.email], ['Phone', r.phone], ['Company', r.company], ['Position', r.position], ['Contact by', r.contact_by], ['Links', l1 || l2 ? links : '']])));
+      body.appendChild(block('Enquiry', true, kv([['Status', st[0]], ['Note', r.review_reason], ['Services', services], ['Chosen on the website', r.website_service], ['Summary', r.summary], ['Came from page', r.source_page], ['Attachments', r.attachments], ['Promoted', r.promoted_at ? when(r.promoted_at) + (r.promoted_by ? ' by ' + r.promoted_by : '') : '']])));
+      if (r.full_message) body.appendChild(block('Message as written', false, el('p', { 'class': 'quote', dir: 'auto', text: r.full_message })));
       var more = el('div', { id: 'detail-more' }, el('p', { 'class': 'empty', text: 'Loading the details…' }));
       body.appendChild(more);
       loadMore(r.reference, more);
@@ -1003,8 +1015,8 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
       if (missing.length) {
         var ul = el('ul', { 'class': 'missing' });
         missing.forEach(function (f) { ul.appendChild(el('li', { text: f.label })); });
-        host.appendChild(block('Still missing (' + missing.length + ')', ul));
-      } else if (order.length) host.appendChild(block('Still missing', el('p', { 'class': 'empty', text: 'Nothing required is missing.' })));
+        host.appendChild(block('Still missing (' + missing.length + ')', false, ul));
+      } else if (order.length) host.appendChild(block('Still missing', false, el('p', { 'class': 'empty', text: 'Nothing required is missing.' })));
       if (given.length) {
         var dl = el('dl', { 'class': 'kv' });
         given.forEach(function (f) {
@@ -1013,24 +1025,24 @@ ol.events time { color: var(--ink-2); margin-inline-end: 8px; font-variant-numer
           if (f.exact_words && f.exact_words !== f.value) dd.appendChild(el('span', { 'class': 'said', dir: 'auto', text: '“' + f.exact_words + '”' }));
           dl.appendChild(dd);
         });
-        host.appendChild(block('Details given (' + given.length + ')', dl));
+        host.appendChild(block('Details given (' + given.length + ')', false, dl));
       }
-      if (optional.length) host.appendChild(block('Optional, not given', el('p', { 'class': 'empty', text: optional.map(function (f) { return f.label; }).join(', ') })));
+      if (optional.length) host.appendChild(block('Optional, not given', false, el('p', { 'class': 'empty', text: optional.map(function (f) { return f.label; }).join(', ') })));
       var msgs = all[1].filter(function (m) { return m.reference === ref; }).sort(function (a, b) { return String(a.time).localeCompare(String(b.time)); });
       if (msgs.length) {
-        var box = el('div');
+        var box = el('div', { 'class': 'thread', tabindex: '0', role: 'group', 'aria-label': 'Email conversation' });
         msgs.forEach(function (m) {
           box.appendChild(el('article', { 'class': 'msg ' + (m.direction === 'out' ? 'out' : 'in') },
             el('header', null, el('strong', { text: m.direction === 'out' ? 'Sent by us' : 'Received' }), el('span', { text: when(m.time) }), el('span', { text: m.kind || '' }), el('span', { dir: 'auto', text: m.subject || '' })),
             el('p', { dir: 'auto', text: m.full_text || '' })));
         });
-        host.appendChild(block('Emails', box));
+        host.appendChild(block('Emails (' + msgs.length + ')', false, box));
       }
       var evs = all[2].filter(function (e) { return e.reference === ref && String(e.action || '').indexOf('outlook_') !== 0; });
       if (evs.length) {
         var ol = el('ol', { 'class': 'events' });
         evs.forEach(function (e) { ol.appendChild(el('li', null, el('time', { text: when(e.time) }), String(e.action || '').replace(/_/g, ' ') + (e.result ? ': ' + e.result : '') + (e.by_whom && e.by_whom !== 'system' ? ' (' + e.by_whom + ')' : ''))); });
-        host.appendChild(block('History', ol));
+        host.appendChild(block('History', false, ol));
       }
     }, function (err) {
       host.textContent = '';
