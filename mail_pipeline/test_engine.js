@@ -27,6 +27,15 @@ t('job application is recognised; a broken layout is reported, not guessed', () 
   assert.strictEqual(bad.ok, false); assert.ok(bad.problems.length >= 2);
   assert.strictEqual(E.parseWebsiteEmail('Weekly newsletter', '<p>hi</p>').kind, 'other');
 });
+t('the real layout (form inside outer layout tables) parses completely', () => {
+  const outer = '<html><body><table role="presentation" border="0" cellpadding="0" width="100%"><tr><td align="center" style="padding:20px">' +
+    '<table role="presentation" width="600"><tr><td style="color:#333"><div><h1 style="x">Sohar shipping contact request</h1></div>' +
+    '<table cellspacing="0" style="color:#333"><thead><tr><td>Name</td><td>Test Person</td></tr><tr><td>Email</td><td>tester@example.com</td></tr>' +
+    '<tr><td>Phone</td><td>+96890000000</td></tr><tr><td>Service</td><td>Ocean Freight Service</td></tr><tr><td>message</td><td>One 40 ft reefer</td></tr></thead></table>' +
+    '<p style="text-align:center"><a href="https://www.soharshipping.com/admin">View Details</a></p></td></tr></table></td></tr></table></body></html>';
+  const p = E.parseWebsiteEmail('', outer);
+  assert.deepStrictEqual([p.kind, p.ok, p.name, p.email, p.phone, p.service, p.message], ['contact', true, 'Test Person', 'tester@example.com', '+96890000000', 'Ocean Freight Service', 'One 40 ft reefer']);
+});
 t('a message starting with = is kept as text', () => {
   const p = E.parseWebsiteEmail('Sohar Shipping contact us', wrap('Sohar shipping contact request', [['Name', '=cmd'], ['Email', 'a@b.co'], ['Phone', '+96890000000'], ['message', '=HYPERLINK("http://x","y")']]));
   assert.strictEqual(p.message, '=HYPERLINK("http://x","y")'); assert.strictEqual(p.phone, '+96890000000');

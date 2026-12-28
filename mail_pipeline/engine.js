@@ -32,7 +32,9 @@ function parseWebsiteEmail(subject, html) {
   if (/job application/i.test(marker)) out.kind = 'job';
   else if (/contact (us|request)/i.test(marker)) out.kind = 'contact';
   else { out.problems.push('not a website email'); return out; }
-  const rowRe = /<tr[^>]*>\s*<td[^>]*>([\s\S]*?)<\/td>\s*<td[^>]*>([\s\S]*?)<\/td>\s*<\/tr>/gi;
+  // the label cell is plain text ([^<]*): the form sits inside outer layout tables, and a looser
+  // pattern starts at an outer <tr><td> and swallows the Name row (seen on real emails, 28 Dec 2026)
+  const rowRe = /<tr[^>]*>\s*<td[^>]*>([^<]*)<\/td>\s*<td[^>]*>([\s\S]*?)<\/td>\s*<\/tr>/gi;
   let m; const seen = {};
   while ((m = rowRe.exec(String(html || '')))) {
     const label = htmlToText(m[1]).toLowerCase().replace(/[^a-z]/g, '');
