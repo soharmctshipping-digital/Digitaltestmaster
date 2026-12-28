@@ -63,7 +63,7 @@ All workflows are in the n8n personal project, named with the prefix `SST MAIL`.
 | SST MAIL 7 – Sheet writer | `44amxzYM5RoEBlUr` | used by all others. Rows carry `_tab`; upsert on `reference` (Enquiries, Job_Applications) or `internet_message_id` (Ledger). |
 | SST MAIL 8 – Job application | `Sm0luT3Ga8LE4TLL` | built and tested. Execution history is off, so a CV is never stored. |
 | SST MAIL 9 – Test run | `R1b2LD0srDjvM7HN` | private chat trigger, never published. |
-| SST MAIL 10 – Bulk filing (temporary) | `a3tbq0AMXz8mjNY5` | temporary. Filed the last 30 days of website emails on 28 December 2026 in batches of 13 every 6 minutes (cron limited to that day). No email is sent. Unpublish when done. |
+| SST MAIL 10 – Bulk filing (temporary) | `a3tbq0AMXz8mjNY5` | temporary and now unpublished. Filed part of the last 30 days of website emails on 28 December 2026 in small batches until the owner stopped it. No email is sent. |
 
 ### Test bench (SST MAIL 9)
 

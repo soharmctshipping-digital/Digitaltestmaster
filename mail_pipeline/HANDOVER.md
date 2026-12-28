@@ -15,14 +15,17 @@ Sorting-only mode in short:
 - Job applications are recorded and filed under Career.
 - Enquiries that arrive in this mode are never emailed automatically later, because nobody whose enquiry
   arrived before `go_live_time` is emailed.
-- **Last 30 days filed (28 December 2026).** At the owner's request every website email of the last 30
-  days (about 336) was read, recorded and filed into Career or Customer Enquiries, with no email sent to
-  anyone. The 40 recorded earlier were filed with `file_backlog_batch`; the rest went through
-  `SST MAIL 10 – Bulk filing (temporary)` (`a3tbq0AMXz8mjNY5`), which runs 13 emails every 6 minutes on
-  28 December only and is unpublished once the work is done.
+- **Older emails, part filed (28 December 2026).** The owner asked for the last 30 days to be filed and
+  then stopped it part-way. Filed, with no email sent to anyone: 48 enquiries (SST-E-00001 to 00020 and
+  00031 to 00058) and 65 job applications (SST-J-00001 to 00065), covering 28 November to about
+  3 December and 18 to 28 December. About 217 website emails from roughly 3 to 25 December are still in
+  the Inbox, unread by the system. The live sorter only looks back `lookback_days` (3), so it leaves
+  them alone. To file them later, publish `SST MAIL 10 – Bulk filing (temporary)` (`a3tbq0AMXz8mjNY5`,
+  now unpublished) after changing its date, with `intake_enabled` FALSE while it runs.
 - **Five-minute limit.** n8n stops any run at five minutes on this plan. One early bulk batch of 28 was
   cut off that way; the 8 emails it had not started were released in the Ledger (rows marked
   `released`) and picked up again by a later batch. Keep any batch to about 15 emails.
+  The hourly check is limited to 4 enquiries, 6 job applications and 4 replies per run for the same reason.
 - First run (execution 3789/3790): one real enquiry filed in Customer Enquiries as "Needs review" and one
   real job application filed under Career. The Outlook trigger itself is active but had not yet fired at
   the time of writing; the hourly check picks up anything it misses.
