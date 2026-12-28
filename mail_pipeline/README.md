@@ -128,3 +128,10 @@ available to the viewer, it appends a row to the `Commands` tab (`append_values`
 out at its next hourly run. The page holds no customer data and no keys.
 
 `Commands` columns: `command_id, time, reference, direction, user, status, result, done_at`.
+
+### Trigger and Reconcile never overlap on one email
+
+A trigger run of SST MAIL 1 handles only emails up to 15 minutes old; a Reconcile run only emails at
+least 20 minutes old (`opts.max_age_min`, `opts.min_age_min` override this). Test-bench runs have no age limit.
+
+See `HANDOVER.md` for the staff guide, settings, costs, go-live steps and known limits.
