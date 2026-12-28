@@ -108,9 +108,9 @@ Sheet → `Settings` tab → `role_list` (roles separated by semicolons) and `se
 
 ## Known limits
 
-- Hourly check: when there is nothing to file, the "File and mark in Outlook" step sends an empty request
-  and Microsoft answers 400. It is ignored and harmless. Microsoft also sometimes throttles one or two of
-  the folder look-ups (429); those enquiries are simply compared again at the next hourly check.
+- Two runs writing to the sheet at the same moment (for example a bulk run of older emails while the live
+  sorter handles a new one) could overwrite each other's new row. For any bulk run, set `intake_enabled`
+  to FALSE first and back to TRUE afterwards, as was done on 28 December 2026.
 - The Outlook trigger of SST MAIL 1 is active but had not fired when sorting was switched on (no new
   email had arrived yet).
   The hourly check (SST MAIL 5) picks up anything the trigger misses, using a path that is tested.
