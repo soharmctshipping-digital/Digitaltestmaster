@@ -45,3 +45,69 @@ secrets are kept in this folder.
 - Reading an execution with `includeData` returns every HTTP response body in full. Write
   evidence to the sheet and read it from there instead.
 - Sheet protections are warning-only: a hard lock would also lock out the account n8n writes with.
+
+## Build state (updated 28 Dec 2026)
+
+All workflows are in the n8n personal project, named with the prefix `SST MAIL`. None of the existing
+"SST" bot workflows was touched.
+
+| Workflow | ID | State |
+|---|---|---|
+| SST MAIL 0 – Setup and probes | `od3djpewE2cDfGTk` | ran once. Do not run again (it would append Service_Fields twice). |
+| SST MAIL 1 – Intake | `wUlou8jX43n4Fkgl` | built and tested through the test bench. Not published. |
+| SST MAIL 2 – Enquiry | `fGwT37jeSeXW2OmV` | built and tested (reading, deciding, email preview). Sending and moving not yet tested. |
+| SST MAIL 3 – Customer reply | `HbaEDUEm7KqiA6L3` | built, not yet tested. |
+| SST MAIL 4 – Move lead | to build | |
+| SST MAIL 5 – Reconcile | to build | |
+| SST MAIL 6 – Errors | `6q3l1jCydV77ZkqX` | published. Test alert sent and logged. Set as error workflow on 1, 2, 3, 7, 8. |
+| SST MAIL 7 – Sheet writer | `44amxzYM5RoEBlUr` | used by all others. Rows carry `_tab`; upsert on `reference` (Enquiries, Job_Applications) or `internet_message_id` (Ledger). |
+| SST MAIL 8 – Job application | `Sm0luT3Ga8LE4TLL` | built and tested. Execution history is off, so a CV is never stored. |
+| SST MAIL 9 – Test run | `R1b2LD0srDjvM7HN` | private chat trigger, never published. |
+
+### Test bench (SST MAIL 9)
+
+Run with the n8n `execute_workflow` tool, `executionMode: manual`, `triggerNodeName: "Test request"`,
+`inputs.chatInput` = a JSON string:
+
+- `{"action":"intake","opts":{"only":"contact","limit_contact":6,"limit_job":0,"fetch":100,"since_days":6}}`
+  runs SST MAIL 1 with `test:true, move:false, backlog:true, preview:true, replies:false` unless overridden.
+  Other options: `newest_first`, `limit_reply`, `replies`, `move`.
+- `{"action":"send","subject":"SST TEST ...","html":"..."}` sends a test email to the mailbox itself only.
+- `{"action":"models"}` lists the Claude models on the n8n Anthropic credential.
+- `{"action":"enquiry","payload":{...}}` calls SST MAIL 2 directly.
+
+Read the result from node `Reply` only (`get_workflow_execution` with `nodeNames: ["Reply"]`); check
+status without data first. Six enquiries take about one minute; 19 job applications about 2.5 minutes.
+
+### Settings keys the workflows read
+
+`sending_enabled`, `test_mode`, `test_address`, `go_live_time`, `confidence_limit`, `duplicate_days`,
+`office_hours`, `signature`, `sender`, `role_list`, `service_mapping`, `alert_email`, `claude_model`,
+`website_sender`, `own_domain`, `lookback_days`, `folder_career`, `folder_enquiries`, `folder_leads`,
+`intake_enabled` (master switch for reading the Inbox), `read_cv_for_role`.
+
+### How sending is gated (SST MAIL 2, node "Final email")
+
+- Preview run (`opts.preview`): the email text is stored in Events, nothing is created in Outlook.
+- `test_mode` TRUE: a draft is created addressed to `test_address` (or the mailbox itself when blank) with
+  the subject prefix `[TEST for <customer>]`. It is sent only when `sending_enabled` is TRUE and a test
+  address is set.
+- `test_mode` FALSE: nothing is created unless `sending_enabled` is TRUE, and an enquiry received before
+  `go_live_time` (or when it is blank) is marked `backlog` and never emailed.
+- Before the send call the Ledger row is written with `send_state = about_to_send`.
+
+### Stages and statuses
+
+Customer Enquiries: `awaiting_customer`, `needs_review`, `handled_by_staff`, `duplicate`, `backlog`,
+`closed`, `email_failed`, `email_pending`, `moved_back`. Genuine Leads: `complete`, `details_missing`.
+Career: `job_seeker` (job seekers who used the contact form; they also get a Job_Applications row).
+
+### Findings from the first runs
+
+- The website email wraps the form in outer layout tables. The first parser version lost the Name row
+  (fixed, test added). Claude's fallback had filled the gap, so no row was wrong.
+- Claude model list on the credential includes `claude-sonnet-5-6` (used) and `claude-haiku-5-5`.
+- Measured use per enquiry: reading about 10,500 prompt tokens (cached for 5 minutes) plus 150 to 800
+  new input and 200 to 1,400 output tokens; writing about 1,700 input and 550 output tokens.
+- An error workflow can only be set once that workflow is published.
+- The Google Sheets Trigger needs its own credential type, so the Commands tab is swept by Reconcile.
