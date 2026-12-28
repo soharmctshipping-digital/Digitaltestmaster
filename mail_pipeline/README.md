@@ -88,6 +88,9 @@ status without data first. Six enquiries take about one minute; 19 job applicati
 `website_sender`, `own_domain`, `lookback_days`, `folder_career`, `folder_enquiries`, `folder_leads`,
 `intake_enabled` (master switch for reading the Inbox), `read_cv_for_role`, `direct_emails` (OFF, DRY or
 ON), `direct_lookback_hours`, `file_backlog_batch`, and optionally `triage_model`.
+Customer email template: `template_thanks`, `template_understand`, `template_valued`, `template_regards`.
+The Decide node asks Claude for `greeting`, `requirement`, `details` and (for other languages) the
+translated fixed `lines`; the Final email node assembles the body and runs the checks.
 
 ### How sending is gated (SST MAIL 2, node "Final email")
 
@@ -121,7 +124,10 @@ Career: `job_seeker` (job seekers who used the contact form; they also get a Job
 
 ### Dashboard
 
-`dashboard/index.html` is the page behind the private Claude artifact "Email enquiry pipeline". It reads
+`dashboard/index.html` (with `dashboard/logo.png`) is the page behind the private Claude artifact "Email
+Dashboard": a left-hand menu (Overview, Career, Customer Enquiries, Genuine Leads), an Overview home page
+with totals, splits and charts (each chart has a table view), and one list page per category. Every move
+opens a confirmation pop-up first. It reads
 the sheet with the viewer's Google Sheets connector (`get_values`, refreshed every 60 seconds), and moves
 an enquiry by running SST MAIL 4 through the viewer's n8n connector (`execute_workflow`). If n8n is not
 available to the viewer, it appends a row to the `Commands` tab (`append_values`), which SST MAIL 5 carries

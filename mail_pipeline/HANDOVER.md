@@ -23,7 +23,10 @@ and no real email has been moved. Go-live happens only when the owner writes "GO
 
 **What staff do**
 
-- Open the dashboard. **Genuine Leads** is your work list: open a card to see what the customer gave,
+- Open the dashboard ("Email Dashboard"). The left-hand menu has **Overview**, **Career**,
+  **Customer Enquiries** and **Genuine Leads**. Overview is the home page: totals, the split between the
+  three categories, emails per day, services, statuses, replies, and what needs attention.
+- **Genuine Leads** is your work list: open an item to see what the customer gave,
   what is still missing, and every email. Contact the customer yourself from Outlook.
 - Check **Needs review** in Customer Enquiries each day. These got no email: sales pitches, complaints,
   questions about an existing shipment, unclear messages, and anything suspicious.
@@ -56,6 +59,8 @@ Sheet → `Settings` tab → `role_list` (roles separated by semicolons) and `se
 
 - `confidence_limit` (0.75): below this the enquiry is marked needs_review and nothing is sent.
 - `duplicate_days` (7), `office_hours`, `signature`, `claude_model`.
+- `template_thanks`, `template_understand`, `template_valued`, `template_regards`: the fixed wording of the
+  customer email (see "The customer email" below).
 - `direct_emails`: `OFF` (default), `DRY` (only logs what it would do) or `ON`. Controls enquiries sent
   straight to the mailbox rather than through the website. Start with `DRY` for a week.
 - `file_backlog_batch`: after go-live, how many older recorded emails are filed into their folders each
@@ -102,5 +107,40 @@ Sheet → `Settings` tab → `role_list` (roles separated by semicolons) and `se
   the gaps and the row is marked so it can be checked.
 - The detail panel reads the whole `Enquiry_Fields`, `Messages` and `Events` tabs. After a year or so
   these may become too large for the page; archive old rows to another tab when that happens.
-- Test data: enquiries SST-E-00021 to 00028 are self-sent tests (names "Test Customer …"). They can stay
+- Test data: enquiries SST-E-00021 to 00030 are self-sent tests (names "Test Customer …"). They can stay
   for trying the dashboard, and should be deleted from the sheet and Outlook before go-live.
+
+## The customer email
+
+Every automatic email follows one fixed template. Code puts it together; Claude supplies only the
+greeting, the sentence that restates the request, and the list of missing details.
+
+```
+Dear <first name>,
+
+Thank you for contacting Sohar Shipping.
+
+As we understand, you would like <their requirement>.
+
+<Request email: the numbered list of missing details, the optional questions, and "you can simply
+reply to this email". Thank-you email: one sentence confirming we have the details.>
+
+You are a valued customer, and a member of our team will be in touch with you shortly.
+
+Reference: SST-E-00042
+Our office hours are Sunday to Thursday, 08:30 to 17:30, Oman time.
+
+Kind regards,
+Sohar Shipping Team
+```
+
+- To change the wording, edit `template_thanks`, `template_understand`, `template_valued`,
+  `template_regards`, `office_hours` or `signature` in the `Settings` tab. No workflow change is needed.
+- A customer who writes in another language gets the same template translated (Arabic was tested).
+- The safety checks are unchanged: one recipient that matches the stored address, no prices, no links,
+  office hours and signature present, and for a request email the numbered list must be there. If any
+  check fails, nothing is sent and the enquiry is marked for review.
+- Moves on the dashboard always open a confirmation pop-up first (from the button, from the detail
+  panel, or after dragging an item onto a menu entry). Nothing changes until you confirm.
+- The dashboard's pictures are drawn in the page itself. To use photographs, supply image files you
+  have the rights to and they can be added as files of the artifact.
